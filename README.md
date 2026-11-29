@@ -10,17 +10,21 @@
 - `llm_judge.py` LLM 판정 (Azure OpenAI 또는 프롬프트 내보내기), `llm_run_light.py` 표준 라이브러리만 쓰는 경량 실행기
 - `evaluate.py` 검색 Recall, 정확도, Macro-F1, 위험 오류(근거 없는데 근거 있음 / 놓친 모순)
 - `app.py` Streamlit 화면, `labeling_app.py`·`agreement.py`·`labeling_guide.md` 라벨링 도구
+- `experiments/exp_mentor_items.ipynb` Colab 통합 실험 노트북 (한국어 4종, 번역 영어 MNLI, 재검토 후보 추출)
+- `docs/mentor_items_experiments.md` 한국어 vs 영어, 합성 모순, 규칙 특징 점수화 결과
+- `docs/label_review_candidates.csv` 라벨 재검토 후보 69개
 - `data/team_claims_v7.json` 팀 최종 라벨 333개, `corpus_team.json` 근거 문장 58개
 - `data/llm_inputs_v7.json`, `llm_pred_v7.json` LLM 입력(검색 top-3)과 판정 결과
 - `data/llm_syn.json` LLM이 만든 합성 모순 문장, `trans.json` 번역 결과, `final_out.json` 7개 모델 OOF 예측
 
 ## 실행
+```
 pip install -r requirements.txt   # kiwipiepy rank_bm25 scikit-learn streamlit transformers
 set CORPUS=data/corpus_team.json
 python evaluate.py data/labeled_team_agree.csv
 set BERT_PATH=out/klue_model      # Colab에서 finetune_nli.py klue 로 학습 (학습된 모델은 .gitignore라 업로드 안 됨)
-
-LLM 비교: data/llm_inputs_v7.json을 입력으로 llm_run_light.py 실행 (AZURE_OPENAI_KEY 등 환경변수 필요, 키는 절대 커밋하지 않기)
+```
+LLM 비교: `data/llm_inputs_v7.json`을 입력으로 `llm_run_light.py` 실행 (Azure OpenAI 키 필요, 키는 절대 커밋하지 않기)
 
 ## 결과 (라벨 333개, 글 단위 5-fold OOF, 임계값 0.5)
 | 모델 | acc | macro-F1 | 모순 recall |
