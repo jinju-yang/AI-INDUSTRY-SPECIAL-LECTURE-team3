@@ -1,0 +1,1667 @@
+[
+ {
+  "id": "C001",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C002",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C003",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C004",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C005",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C006",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C007",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C008",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C009",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C010",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C011",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C012",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C013",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C014",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C015",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C016",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C017",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C018",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C019",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C020",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C021",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C022",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C023",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C024",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C025",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C026",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C027",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C028",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C029",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C030",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C031",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C032",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C033",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C034",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C035",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C036",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C037",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C038",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C039",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C040",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C041",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C042",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C043",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C044",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C045",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C046",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C047",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C048",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C049",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C050",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C051",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C052",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C053",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C054",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C055",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C056",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C057",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C058",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C059",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C060",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C061",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C062",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C063",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C064",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C065",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C066",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C067",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C068",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C069",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C070",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C071",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C072",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C073",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C074",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C075",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C076",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C077",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C078",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C079",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C080",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C081",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C082",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C083",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C084",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C085",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C086",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C087",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C088",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C089",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C090",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C091",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C092",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C093",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C094",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C095",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C096",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C097",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C098",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C099",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C100",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C101",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C102",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C103",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C104",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C105",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C106",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C107",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C108",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C109",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C110",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C111",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C112",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C113",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C114",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C115",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C116",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C117",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C118",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C119",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C120",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C121",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C122",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C123",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C124",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C125",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C126",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C127",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C128",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C129",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C130",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C131",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C132",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C133",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C134",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C135",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C136",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C137",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C138",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C139",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C140",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C141",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C142",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C143",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C144",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C145",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C146",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C147",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C148",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C149",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C150",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C151",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C152",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C153",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C154",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C155",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C156",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C157",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C158",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C159",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C160",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C161",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C162",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C163",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C164",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C165",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C166",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C167",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C168",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C169",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C170",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C171",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C172",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C173",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C174",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C175",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C176",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C177",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C178",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C179",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C180",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C181",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C182",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C183",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C184",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C185",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C186",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C187",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C188",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C189",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C190",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C191",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C192",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C193",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C194",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C195",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C196",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C197",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C198",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C199",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C200",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C201",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C202",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C203",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C204",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C205",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C206",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C207",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C208",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C209",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C210",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C211",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C212",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C213",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C214",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C215",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C216",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C217",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C218",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C219",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C220",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C221",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C222",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C223",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C224",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C225",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C226",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C227",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C228",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C229",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C230",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C231",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C232",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C233",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C234",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C235",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C236",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C237",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C238",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C239",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C240",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C241",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C242",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C243",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C244",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C245",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C246",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C247",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C248",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C249",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C250",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C251",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C252",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C253",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C254",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C255",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C256",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C257",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C258",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C259",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C260",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C261",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C262",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C263",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C264",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C265",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C266",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C267",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C268",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C269",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C270",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C271",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C272",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C273",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C274",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C275",
+  "label": "판단 불가",
+  "filtered": true
+ },
+ {
+  "id": "C276",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C277",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C278",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C279",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C280",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C281",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C282",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C283",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C284",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C285",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C286",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C287",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C288",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C289",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C290",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C291",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C292",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C293",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C294",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C295",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C296",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C297",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C298",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C299",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C300",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C301",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C302",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C303",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C304",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C305",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C306",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C307",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C308",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C309",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C310",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C311",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C312",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C313",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C314",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C315",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C316",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C317",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C318",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C319",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C320",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C321",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C322",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C323",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C324",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C325",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C326",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C327",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C328",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C329",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C330",
+  "label": "판단 불가",
+  "filtered": false
+ },
+ {
+  "id": "C331",
+  "label": "근거 있음",
+  "filtered": false
+ },
+ {
+  "id": "C332",
+  "label": "근거와 모순",
+  "filtered": false
+ },
+ {
+  "id": "C333",
+  "label": "판단 불가",
+  "filtered": false
+ }
+]
