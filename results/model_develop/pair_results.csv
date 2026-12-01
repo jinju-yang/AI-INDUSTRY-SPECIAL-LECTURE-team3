@@ -1,0 +1,5 @@
+﻿experiment,accuracy,macro_f1,con_precision,con_recall,con_f1,false_support,false_support_rate,dangerous_error,missed_contradiction
+Pair_top3,0.646,0.547,0.36,0.22,0.273,51,0.364,15,32
+Pair_top2,0.625,0.541,0.306,0.268,0.286,52,0.369,13,30
+Pair_gold_first,0.595,0.526,0.283,0.317,0.299,63,0.401,13,28
+Pair_top1,0.556,0.468,0.182,0.195,0.188,71,0.425,16,33

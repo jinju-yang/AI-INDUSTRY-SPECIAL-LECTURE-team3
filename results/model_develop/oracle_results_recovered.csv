@@ -1,0 +1,11 @@
+﻿subset,experiment,n,accuracy,macro_f1,contradiction_recall,false_support,dangerous_error
+All,pred_top3,333,0.646,0.547,0.22,51,15
+All,pred_top5,333,0.649,0.541,0.195,51,16
+Gold available,pred_top3,264,0.602,0.521,0.22,40,15
+Gold available,pred_top5,264,0.614,0.52,0.195,41,16
+Gold available,pred_oracle,264,0.591,0.496,0.171,39,14
+Gold available,pred_union,264,0.606,0.526,0.244,40,15
+Ent/Con only,pred_top3,172,0.57,0.356,0.22,15,15
+Ent/Con only,pred_top5,172,0.599,0.354,0.195,16,16
+Ent/Con only,pred_oracle,172,0.564,0.339,0.171,14,14
+Ent/Con only,pred_union,172,0.599,0.371,0.244,15,15

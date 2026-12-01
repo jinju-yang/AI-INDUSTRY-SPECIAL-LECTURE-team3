@@ -1,0 +1,5 @@
+﻿experiment,accuracy_mean,accuracy_std,accuracy_min,accuracy_max,macro_f1_mean,macro_f1_std,macro_f1_min,macro_f1_max,con_recall_mean,con_recall_std,con_f1_min,con_f1_max,false_support_mean,false_support_std,false_support_min,false_support_max,dangerous_error_mean,dangerous_error_std,dangerous_error_min,dangerous_error_max
+ms_baseline,0.6529,0.011,0.6396,0.6667,0.554,0.0178,0.5258,0.5677,0.2244,0.0362,0.2029,0.3077,46.2,3.8987,41,51,12.8,1.6432,11,15
+ms_focal_a0.00_g1.0,0.6505,0.011,0.6396,0.6637,0.5486,0.0173,0.5304,0.5674,0.2146,0.0318,0.2222,0.2941,45.4,1.5166,44,47,12.0,0.7071,11,13
+ms_focal_a0.50_g2.0,0.639,0.0219,0.6096,0.6667,0.5318,0.0288,0.4939,0.5619,0.1902,0.0401,0.1667,0.2941,45.2,3.3466,41,49,12.4,1.9494,10,15
+ms_weighted_a0.50,0.6396,0.0047,0.6336,0.6456,0.5434,0.0119,0.5295,0.5587,0.2293,0.0408,0.2388,0.32,47.4,2.51,44,51,12.0,1.0,11,13
