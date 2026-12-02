@@ -18,6 +18,9 @@ def test_parse_memo():
     assert parse_memo("변경→근거 있음") == ("change", "근거 있음")
     assert parse_memo("-> 근거 있음, 이유...") == ("change", "근거 있음")
     assert parse_memo("애매함. 근거 있음 같기도")[0] == "unparsed"     # 라벨로 시작하지 않으면 반영하지 않는다
+    assert parse_memo("모순으로 변경최대용량 15mg") == ("change", "근거와 모순")      # 실제 재검토 CSV 의 줄임·붙여쓰기 표기
+    assert parse_memo("판단불가로 변경위치 모름") == ("change", "판단 불가")
+    assert parse_memo("근거있음으로 변경") == ("change", "근거 있음")
 
 
 def _review(td, memos, cur=None):

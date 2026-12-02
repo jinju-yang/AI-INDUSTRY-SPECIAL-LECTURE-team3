@@ -89,3 +89,34 @@ python run_all.py                           # 5시드 Multi-seed, GPU 필요 -> 
 python train_final.py --labels data/team_claims_v7_reviewed.json   # 최종 모델 재학습
 ```
 재검토 CSV의 `재검토 결과/메모` 칸은 `유지` 또는 `근거 있음`/`판단 불가`/`근거와 모순`으로 **시작**해야 반영된다(뒤에 사유를 적어도 됨). 근거있음/모순으로 바꾸는 행은 정답 근거 ID(`ev`)도 필요하다(없으면 로그에 경고, 학습에서 제외).
+
+---
+
+## 시연용 웹 (feat/web-demo)
+
+글 본문 또는 블로그 URL을 넣으면 주장을 근거 58개와 대조해 **근거 있음 / 판단 불가 / 근거와 모순**으로 보여준다. 판정은 학습한 BERT가 하고 LLM은 쓰지 않는다. 해설은 규칙 템플릿(숫자·단위·이상/초과 경계 불일치 언급).
+
+```
+주장 선택(factcheck.extract_claims, 최대 12개) -> 근거 top-3(BM25 + 글자 n-gram) -> BERT softmax(근거마다)
+-> best_ent/best_con 이 임계값(기본 0.5) 미만이면 판단 불가, 아니면 큰 쪽
+```
+
+### 실행 (Windows)
+1. 모델: Colab에서 만든 `final_model.zip`을 풀어 **`models/final_model/`**(config.json, model.safetensors, tokenizer.json, tokenizer_config.json)에 둔다. 가중치는 `.gitignore`(`models/`, `final_model.zip`)라 Git에 없다. 재생성은 위의 "모델 가중치 재생성" 참고. 모델이 없어도 화면은 뜨고, 검증 요청 시 안내 메시지가 나온다.
+2. 설치: `pip install -r requirements-demo.txt` (fastapi, uvicorn, requests, beautifulsoup4, trafilatura 등)
+3. 실행: `run_demo.bat` 더블클릭 또는 `python -m uvicorn webdemo.app:app --port 8000` -> http://localhost:8000
+   - 임계값: `set DEMO_THRESHOLD=0.5`, 모델 폴더: `set DEMO_MODEL_DIR=...`
+
+### API
+`POST /api/verify` body `{"text": "..."}` 또는 `{"url": "https://..."}` (선택 `threshold` 0.3~0.99)
+-> `{"title", "source": "text|url", "text"(본문), "claims":[{"id","text","v":"ent|neu|con","conf","why","ev":[{"n":"근거12","s":출처,"t":근거문장}]}], "n_candidates", "truncated"}`.
+오류는 `{"error": "..."}` (400 입력 오류, 422 URL/본문 문제, 503 모델 없음). `GET /api/health`.
+
+### URL 처리 (보안)
+http/https, 80/443 포트만. 호스트가 가리키는 모든 IP가 공인 주소일 때만 요청(localhost·사설·링크로컬·10진/16진 표기 IP 거부), 리다이렉트마다 재검증(최대 3회), timeout 10초, 응답 2MB 제한. 네이버 블로그는 모바일 주소로 바꿔 `div.se-main-container` -> `#postViewArea` 순으로 본문을 뽑고, 그 외는 trafilatura -> bs4 휴리스틱. 본문을 못 뽑으면 "본문을 가져오지 못했어요. 글을 직접 붙여넣어 주세요".
+
+### 테스트
+`python -m pytest tests/test_webdemo.py -q` (단위 43개), `python tests/integration_webdemo.py` (실제 모델, 결과는 `docs/web_demo_test.md`).
+
+### 한계 (화면에도 안내)
+탐색적 수준이며 정확도는 약 65~70%로 오판이 있을 수 있다(333개 라벨, 일반화 추정은 OOF). 근거 코퍼스가 GLP-1 문서 58개뿐이라 다른 주제의 글은 대부분 판단 불가다. 규칙 기반 주장 선택이 정답 주장의 약 16%를 놓친다.

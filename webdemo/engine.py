@@ -40,11 +40,14 @@ class Engine:
         hits = self.retriever.search(claim, k)
         P = self.scorer.proba_batch([self.corpus[i]["text"] for i, _ in hits], claim)     # 열: 0 근거있음, 1 판단불가, 2 모순
         items = [self.evidence_item(i) for i, _ in hits]
-        ie, ic, inn = int(P[:, 0].argmax()), int(P[:, 2].argmax()), int(P[:, 1].argmax())
-        be, bc = float(P[ie, 0]), float(P[ic, 2])
+        def lead_idx(col):      # 확률이 거의 같으면(최대-0.02 이내) 검색 순위가 높은 근거를 대표로
+            top = float(P[:, col].max())
+            return next(j for j in range(len(P)) if P[j, col] >= top - 0.02)
+        ie, ic, inn = lead_idx(0), lead_idx(2), lead_idx(1)
+        be, bc = float(P[:, 0].max()), float(P[:, 2].max())      # 판정은 근거 3개 중 최대 확률(기존 decide 와 동일)
         label = decide_thresholds(be, bc, th, th)           # th 미만이면 판단 불가, 아니면 큰 쪽
         v = V[label]
-        lead, conf = {"ent": (ie, be), "con": (ic, bc), "neu": (0, float(P[inn, 1]))}[v]   # 판단 불가는 검색 1순위 근거를 대표로
+        lead, conf = {"ent": (ie, be), "con": (ic, bc), "neu": (0, float(P[:, 1].max()))}[v]   # 판단 불가는 검색 1순위 근거를 대표로
         order = [lead] + [j for j in range(len(items)) if j != lead]
         ev = [items[j] for j in order]
         return {"text": claim, "v": v, "conf": round(conf, 4), "why": make_why(v, claim, ev, conf), "ev": ev,

@@ -18,6 +18,10 @@ COL_ID, COL_CUR, COL_MEMO = "ID", "현재 최종라벨", "재검토 결과/메�
 PREFIX = re.compile(r"^(?:변경\s*)?[:：→>\-=\s]*")
 
 
+ALIASES = [("근거와 모순", KO[2]), ("근거와모순", KO[2]), ("모순", KO[2]), ("근거 있음", KO[0]), ("근거있음", KO[0]),
+           ("판단 불가", KO[1]), ("판단불가", KO[1])]       # 긴 표기를 먼저 검사한다
+
+
 def parse_memo(memo):
     """-> (동작, 새 라벨 또는 None). 동작: 'empty' | 'keep' | 'change' | 'unparsed'"""
     m = (memo or "").strip()
@@ -26,8 +30,8 @@ def parse_memo(memo):
     if m.startswith("유지"):
         return "keep", None
     rest = PREFIX.sub("", m, count=1).lstrip("[('\" ")
-    for k in KO:
-        if rest.startswith(k):
+    for alias, k in ALIASES:            # '판단불가로 변경…', '모순으로 변경…' 같은 줄임·붙여쓰기도 인식
+        if rest.startswith(alias):
             return "change", k
     return "unparsed", None
 
@@ -35,7 +39,12 @@ def parse_memo(memo):
 def apply_review(review_csv, labels_path, out_path, log_path):
     claims = json.load(open(labels_path, encoding="utf-8"))
     by_id = {c["id"]: c for c in claims}
-    rows = list(csv.DictReader(open(review_csv, encoding="utf-8-sig")))
+    raw = open(review_csv, "rb").read()
+    try:                                   # 엑셀에서 저장한 CSV 는 cp949 인 경우가 많다
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("cp949")
+    rows = list(csv.DictReader(text.splitlines()))
     for col in (COL_ID, COL_CUR, COL_MEMO):
         if rows and col not in rows[0]:
             sys.exit(f"재검토 CSV 에 '{col}' 열이 없음: {list(rows[0])}")
