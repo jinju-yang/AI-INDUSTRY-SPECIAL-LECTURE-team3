@@ -92,7 +92,7 @@ python train_final.py --labels data/team_claims_v7_reviewed.json   # 최종 모�
 
 ---
 
-## 시연용 웹 (feat/web-demo)
+## 시연용 웹 "주사탐정" (feat/web-demo)
 
 글 본문 또는 블로그 URL을 넣으면 주장을 근거 58개와 대조해 **근거 있음 / 판단 불가 / 근거와 모순**으로 보여준다. 판정은 학습한 BERT가 하고 LLM은 쓰지 않는다. 해설은 규칙 템플릿(숫자·단위·이상/초과 경계 불일치 언급).
 

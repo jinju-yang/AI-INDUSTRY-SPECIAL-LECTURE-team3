@@ -229,5 +229,7 @@ def test_engine_caps_claims_and_dedups():
     assert len(claims) == 12 and n_all == 20 and [c["id"] for c in claims][:2] == ["c1", "c2"]
     assert all(len(c["ev"]) == 3 and c["v"] == "neu" for c in claims)
     assert claims[0]["ev"][0]["n"].startswith("근거") and "[근거" not in claims[0]["ev"][0]["s"]
+    _, q, _ = eng.verify_text("1. 위고비와 마운자로, 무엇이 다를까? 마운자로는 2.5mg으로 시작하는 약이에요.")
+    assert [c["text"] for c in q] == ["마운자로는 2.5mg으로 시작하는 약이에요."]       # 질문형 소제목은 주장에서 제외
     _, c2, _ = eng.verify_text(text, threshold=0.5)          # 판단 불가 확률이 0.7 이어도 ent/con 둘 다 0.5 미만이면 판단 불가
     assert all(c["v"] == "neu" for c in c2)

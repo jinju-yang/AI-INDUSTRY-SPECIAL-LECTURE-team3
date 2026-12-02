@@ -58,6 +58,8 @@ class Engine:
         claims = extract_claims(text)
         seen, uniq = set(), []
         for c in claims:                                   # 같은 문장 중복 제거, 문서 순서 유지
+            if c.rstrip().endswith(("?", "？")):            # 질문·소제목('…무엇이 다를까?')은 사실 주장이 아니라 제외
+                continue
             if c not in seen:
                 seen.add(c)
                 uniq.append(c)
