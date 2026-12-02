@@ -1,0 +1,233 @@
+"""웹 시연 단위 테스트 (모델·네트워크 없이 CPU 에서). 실행: python -m pytest tests/test_webdemo.py -q
+- 임계값 판정, 네이버 URL 변환, SSRF 차단, 본문 추출/실패 처리, API 스키마·오류, 해설 문구
+"""
+import os, socket, sys
+import numpy as np
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+os.chdir(ROOT)
+os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
+
+from webdemo import fetch
+from webdemo.fetch import FetchError, check_url, naver_mobile_url, fetch_article, extract_naver, extract_generic, ERR_BODY
+from webdemo.why import make_why, bound_diff, number_diff
+from verify_pipeline import decide_thresholds
+
+
+# ---------- 임계값 판정 ----------
+def test_decide_thresholds_neutral_when_both_below():
+    assert decide_thresholds(0.4, 0.3, 0.5, 0.5) == "판단 불가"
+    assert decide_thresholds(0.5, 0.1, 0.5, 0.5) == "근거 있음"          # 임계값과 같으면 통과
+    assert decide_thresholds(0.7, 0.8, 0.5, 0.5) == "근거와 모순"        # 둘 다 넘으면 큰 쪽
+    assert decide_thresholds(0.9, 0.8, 0.5, 0.5) == "근거 있음"
+    assert decide_thresholds(0.9, 0.8, 0.95, 0.95) == "판단 불가"        # 임계값을 올리면 판단 불가로
+
+
+# ---------- 네이버 URL ----------
+@pytest.mark.parametrize("u,want", [
+    ("https://blog.naver.com/abc_12/223456789012", "https://m.blog.naver.com/PostView.naver?blogId=abc_12&logNo=223456789012"),
+    ("https://m.blog.naver.com/abc_12/223456789012", "https://m.blog.naver.com/PostView.naver?blogId=abc_12&logNo=223456789012"),
+    ("https://blog.naver.com/PostView.naver?blogId=hurururice3&logNo=224481684556", "https://m.blog.naver.com/PostView.naver?blogId=hurururice3&logNo=224481684556"),
+    ("https://m.blog.naver.com/PostView.naver?blogId=hurururice3&logNo=224481684556&proxyReferer=x", "https://m.blog.naver.com/PostView.naver?blogId=hurururice3&logNo=224481684556"),
+    ("https://example.com/abc/123", None),
+    ("https://blog.naver.com/abc", None),
+    ("https://evil.com/?u=https://blog.naver.com/a/1", None),
+])
+def test_naver_mobile_url(u, want):
+    assert naver_mobile_url(u) == want
+
+
+# ---------- SSRF ----------
+@pytest.fixture
+def dns(monkeypatch):
+    table = {}
+    def fake(host, port, *a, **k):
+        if host in table:
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, port)) for ip in table[host]]
+        return real(host, port, *a, **k)
+    real = socket.getaddrinfo
+    monkeypatch.setattr(socket, "getaddrinfo", fake)
+    return table
+
+
+@pytest.mark.parametrize("u", [
+    "ftp://example.com/a", "file:///etc/passwd", "javascript:alert(1)", "gopher://example.com", "//example.com/a", "example.com",
+    "http://localhost/a", "http://foo.localhost/a", "http://127.0.0.1/a", "http://127.1/a", "http://0.0.0.0/a", "http://10.0.0.5/a",
+    "http://192.168.0.1/a", "http://172.16.3.4/a", "http://169.254.169.254/latest/meta-data", "http://[::1]/a",
+    "http://2130706433/a", "http://0x7f000001/a", "http://[::ffff:127.0.0.1]/a", "http://100.64.0.1/a",
+    "http://example.com:8080/a", "http://user:pw@example.com/a",
+])
+def test_ssrf_blocked(u):
+    with pytest.raises(FetchError):
+        check_url(u)
+
+
+def test_ssrf_dns_to_private_blocked_and_public_allowed(dns):
+    dns["evil.example"] = ["10.1.2.3"]
+    dns["mixed.example"] = ["93.184.216.34", "127.0.0.1"]
+    dns["ok.example"] = ["93.184.216.34"]
+    for h in ("evil.example", "mixed.example"):
+        with pytest.raises(FetchError):
+            check_url(f"https://{h}/a")
+    assert check_url("https://ok.example/a") == "https://ok.example/a"
+
+
+def test_redirect_to_private_blocked(dns, monkeypatch):
+    dns["ok.example"] = ["93.184.216.34"]
+
+    class R:
+        is_redirect, status_code, headers, encoding, apparent_encoding = True, 302, {"Location": "http://169.254.169.254/x"}, "utf-8", "utf-8"
+        def close(self): pass
+    class S:
+        calls = []
+        def get(self, url, **k):
+            S.calls.append(url)
+            return R()
+    with pytest.raises(FetchError):
+        fetch._get("https://ok.example/start", session=S())
+    assert S.calls == ["https://ok.example/start"]          # 사설 주소로는 요청이 나가지 않았다
+
+
+def test_response_size_limit(dns):
+    dns["ok.example"] = ["93.184.216.34"]
+
+    class R:
+        is_redirect, status_code, headers, encoding, apparent_encoding = False, 200, {}, "utf-8", "utf-8"
+        def iter_content(self, n):
+            for _ in range(40):
+                yield b"a" * 100000
+        def close(self): pass
+    class S:
+        def get(self, *a, **k): return R()
+    with pytest.raises(FetchError, match="너무 커서"):
+        fetch._get("https://ok.example/big", session=S())
+
+
+# ---------- 본문 추출 ----------
+NEW = """<html><head><meta property="og:title" content="마운자로 후기 : 네이버 블로그"></head><body>
+<div class="se-main-container"><div class="se-component"><p class="se-text-paragraph">마운자로는 주 1회 맞는 주사예요.</p></div>
+<div class="se-component"><p class="se-text-paragraph">처음에는 2.5mg으로 시작합니다.</p><script>var x=1</script></div></div><div>광고</div></body></html>"""
+OLD = '<html><body><div id="postViewArea"><p>구형 에디터 본문입니다. 위고비는 전문의약품이에요.</p></div></body></html>'
+
+
+def test_extract_naver_new_and_old():
+    t, title = extract_naver(NEW)
+    assert "주 1회" in t and "2.5mg" in t and "광고" not in t and "var x" not in t
+    assert title.startswith("마운자로 후기")
+    t2, _ = extract_naver(OLD)
+    assert "구형 에디터 본문" in t2
+    assert extract_naver("<html><body><div>없음</div></body></html>") == ("", "")
+
+
+def test_fetch_article_naver_uses_mobile_url(dns):
+    dns["blog.naver.com"] = ["223.130.200.104"]
+    got = []
+    def getter(u):
+        got.append(u)
+        return NEW, u
+    title, text = fetch_article("https://blog.naver.com/abc/223456789012", getter=getter)
+    assert got == ["https://m.blog.naver.com/PostView.naver?blogId=abc&logNo=223456789012"]
+    assert title == "마운자로 후기" and "2.5mg" in text
+
+
+def test_fetch_failure_messages(dns):
+    dns["blog.naver.com"] = ["223.130.200.104"]
+    dns["ok.example"] = ["93.184.216.34"]
+    with pytest.raises(FetchError, match="본문을 가져오지 못했어요"):
+        fetch_article("https://blog.naver.com/abc/223456789012", getter=lambda u: ("<html><body>삭제된 글</body></html>", u))
+    with pytest.raises(FetchError, match="직접 붙여넣어"):
+        fetch_article("https://ok.example/x", getter=lambda u: ("<html><body></body></html>", u))
+    assert ERR_BODY == "본문을 가져오지 못했어요. 글을 직접 붙여넣어 주세요"
+
+
+def test_extract_generic_fallback():
+    html = "<html><head><title>제목</title></head><body><nav>메뉴</nav><article><p>" + "마운자로는 전문의약품이라 의사 처방이 필요합니다. " * 3 + "</p></article></body></html>"
+    t, title = extract_generic(html)
+    assert "전문의약품" in t and title == "제목"
+
+
+# ---------- 해설 문구 ----------
+EV = [{"n": "근거4", "s": "[근거4] 식약처 - 안전사용", "t": "체중이 60kg을 초과하는 비만 환자에 한해 처방 가능하며 2.5 mg으로 시작한다."}]
+
+
+def test_why_boundary_and_numbers():
+    assert bound_diff("체중 60kg 이상", EV[0]["t"]) == ("60kg 이상", "60kg 초과")
+    assert "기준이 달라요" in make_why("con", "체중 60kg 이상이면 맞을 수 있어요.", EV, 0.9)
+    w = make_why("con", "시작 용량은 5mg 입니다.", EV, 0.9)
+    assert "'5mg'" in w and "2.5mg" in w
+    assert "일치" in make_why("ent", "아무 문장 3회", EV, 0.95) and "다만" not in make_why("ent", "아무 문장 3회", EV, 0.95)
+    assert "확인하거나 반박할 수 없어요" in make_why("neu", "다른 주장", EV, 0.9)
+    assert "확신도가 낮" in make_why("con", "시작 용량은 5mg 입니다.", EV, 0.55)
+    assert number_diff("1주 1회", ["2주 마다"]) is not None
+
+
+# ---------- API ----------
+class FakeEngine:
+    def verify_text(self, text, threshold=None, max_claims=12):
+        return text, [{"id": "c1", "text": "주장", "v": "neu", "conf": 0.9, "why": "x", "ev": [{"n": "근거1", "s": "s", "t": "t"}]}], 1
+
+
+@pytest.fixture
+def client(dns):
+    from fastapi.testclient import TestClient
+    from webdemo.app import app
+    app.state.engine_factory = FakeEngine
+    dns["blog.naver.com"] = ["223.130.200.104"]
+    with TestClient(app) as c:
+        yield c
+
+
+def test_api_input_validation(client):
+    assert client.post("/api/verify", json={}).status_code == 400
+    assert client.post("/api/verify", json={"text": "가나다라마바사아자차", "url": "https://a.com"}).status_code == 400
+    assert client.post("/api/verify", json={"text": "짧아"}).status_code == 400
+    assert client.post("/api/verify", json={"text": "가나다라마바사아자차", "threshold": 0.1}).status_code == 422
+
+
+def test_api_text_ok_schema(client):
+    r = client.post("/api/verify", json={"text": "마운자로는 주 1회 맞는 주사예요."})
+    d = r.json()
+    assert r.status_code == 200 and d["source"] == "text" and d["claims"][0]["v"] in ("ent", "neu", "con")
+    assert {"title", "claims", "source", "text"} <= set(d) and {"id", "text", "v", "conf", "why", "ev"} <= set(d["claims"][0])
+
+
+def test_api_url_blocked_and_failure(client, monkeypatch):
+    r = client.post("/api/verify", json={"url": "http://127.0.0.1/secret"})
+    assert r.status_code == 422 and "내부 주소" in r.json()["error"]
+    assert client.post("/api/verify", json={"url": "http://127.0.0.1:8000/secret"}).status_code == 422
+    monkeypatch.setattr("webdemo.app.fetch_article", lambda u: (_ for _ in ()).throw(FetchError(ERR_BODY)))
+    r = client.post("/api/verify", json={"url": "https://blog.naver.com/abc/223456789012"})
+    assert r.status_code == 422 and r.json()["error"] == ERR_BODY
+
+
+def test_api_model_missing_gives_guidance():
+    from fastapi.testclient import TestClient
+    from webdemo.app import app
+    def boom():
+        raise FileNotFoundError("모델 폴더가 없어요: models/final_model")
+    app.state.engine_factory = boom
+    with TestClient(app) as c:
+        assert c.get("/api/health").json()["ok"] is False
+        r = c.post("/api/verify", json={"text": "마운자로는 주 1회 맞는 주사예요."})
+        assert r.status_code == 503 and "모델 폴더가 없어요" in r.json()["error"]
+        assert c.get("/").status_code == 200            # 화면은 모델 없이도 뜬다
+
+
+# ---------- 엔진: 주장 12개 제한 ----------
+class FakeScorer:
+    def proba_batch(self, premises, claim):
+        return np.array([[0.2, 0.7, 0.1]] * len(premises))
+
+
+def test_engine_caps_claims_and_dedups():
+    from webdemo.engine import Engine
+    eng = Engine(scorer=FakeScorer())
+    text = " ".join(f"마운자로는 {i}주 동안 {i}mg을 투여하는 약이에요." for i in range(1, 21)) + " 마운자로는 1주 동안 1mg을 투여하는 약이에요."
+    norm, claims, n_all = eng.verify_text(text)
+    assert len(claims) == 12 and n_all == 20 and [c["id"] for c in claims][:2] == ["c1", "c2"]
+    assert all(len(c["ev"]) == 3 and c["v"] == "neu" for c in claims)
+    assert claims[0]["ev"][0]["n"].startswith("근거") and "[근거" not in claims[0]["ev"][0]["s"]
+    _, c2, _ = eng.verify_text(text, threshold=0.5)          # 판단 불가 확률이 0.7 이어도 ent/con 둘 다 0.5 미만이면 판단 불가
+    assert all(c["v"] == "neu" for c in c2)

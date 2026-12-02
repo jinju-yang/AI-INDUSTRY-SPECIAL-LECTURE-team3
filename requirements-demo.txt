@@ -1,0 +1,8 @@
+-r requirements.txt
+fastapi
+uvicorn
+requests
+beautifulsoup4
+trafilatura
+httpx
+pytest
