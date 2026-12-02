@@ -10,3 +10,6 @@ KakaoTalk_*
 # 임시 결과
 team_pred.json
 data/llm_pred.json
+
+# 최종 모델 가중치(용량이 커서 Git에 올리지 않음; README의 재생성 방법 참고)
+models/
