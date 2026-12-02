@@ -8,163 +8,161 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f3f5fb; --surface:#fff; --ink:#1f2a44; --muted:#5b6682; --line:#e3e8f4; --soft:#eaeefa;
-  --accent:#3d6de0; --accent-ink:#2750b3; --accent-soft:#e4ecfd; --on-accent:#fff;
-  --yellow:#ffd86b; --yellow-soft:#fff3cf;
-  --ent:#1f7a4a; --ent-soft:#dff3e6; --ent-line:#5fbf8a;
-  --neu:#8a5a00; --neu-soft:#fff1cc; --neu-line:#e3b341;
-  --con:#c0352c; --con-soft:#ffe6e3; --con-line:#ee7d73;
+  --bg:#f1f4f9; --surface:#fff; --ink:#111a30; --muted:#5d6a82; --line:#e3e8f1; --soft:#eaeff7;
+  --accent:#2563eb; --accent-soft:#e8f0ff; --dark:#0f172a;
+  --ent:#0b7a43; --ent-soft:#e6f8ef; --ent-line:#b4ebcf; --ent-bar:#34c27a;
+  --neu:#9a5b00; --neu-soft:#fff8e1; --neu-line:#fbe19a; --neu-bar:#f2b629;
+  --con:#c42424; --con-soft:#fff0f1; --con-line:#fcc9cd; --con-bar:#ef5a60;
   --font:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  --display:var(--font);
-  --shadow:0 8px 24px rgba(40,70,140,.08);
+  --shadow:0 6px 20px rgba(30,50,100,.07);
 }
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{font-family:var(--font);color:var(--ink);background:#e2e7f3;display:flex;align-items:center;justify-content:center;-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
+body{font-family:var(--font);color:var(--ink);background:#dfe5ef;display:flex;align-items:center;justify-content:center;-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 svg{display:block}
 
-/* 휴대폰 프레임 (390x844) */
-.phone{width:390px;height:844px;max-height:100vh;background:var(--bg);border-radius:42px;box-shadow:0 0 0 9px #1f2a44,0 28px 60px rgba(31,42,68,.28);position:relative;overflow:hidden;overflow:clip;display:flex;flex-direction:column}
+.phone{width:390px;height:844px;max-height:100vh;background:var(--bg);border-radius:42px;box-shadow:0 0 0 9px #0f172a,0 28px 60px rgba(15,23,42,.28);position:relative;overflow:hidden;overflow:clip;display:flex;flex-direction:column}
 @media (max-width:480px){body{background:var(--bg)}.phone{width:100vw;height:100dvh;max-height:none;border-radius:0;box-shadow:none}}
-
 .screen{flex:1;min-height:0;display:none;flex-direction:column}
 .screen.on{display:flex}
-.top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px 6px}
-.logo{display:flex;align-items:center;gap:8px}
-.wordmark{font-family:"Arial Rounded MT Bold","Trebuchet MS",var(--font);font-weight:700;font-size:27px;line-height:1;letter-spacing:-.045em;color:#2f4058}
-.pill{min-height:40px;padding:0 15px;border-radius:99px;background:var(--soft);color:#3b4766;font-size:13.5px;font-weight:500}
-.pill:hover{background:#dde4f6}
-.scroll{flex:1;min-height:0;overflow:auto;padding:6px 20px 24px}
+.scroll{flex:1;min-height:0;overflow:auto;padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px}
+.scroll>*{flex:none}
 
-/* 홈 */
-.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:10px}
-.hero h1{font-weight:700;font-size:28px;line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
-.hero .slogan{margin-top:8px;font-size:15px;font-weight:700;color:var(--accent-ink)}
-.hero .art{flex:none}
-.lead{margin-top:10px;font-size:14px;color:var(--muted)}
-.field{margin-top:18px;background:var(--surface);border-radius:28px;padding:16px 18px 12px;box-shadow:var(--shadow);border:2px solid transparent}
-.field:focus-within{border-color:var(--accent)}
-.field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
-.field textarea{width:100%;height:132px;border:0;outline:0;resize:none;font:inherit;font-size:15px;line-height:1.6;color:var(--ink);background:transparent}
-.field textarea::placeholder{color:#8d97b0}
-.field .meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}
-.banner{margin-top:12px;border-radius:18px;padding:12px 15px;font-size:14px;display:flex;gap:10px;align-items:flex-start;background:var(--con-soft);color:var(--con)}
+/* 홈: 소개 카드 */
+.intro{position:relative;overflow:hidden;background:var(--surface);border-radius:28px;padding:22px 20px;box-shadow:var(--shadow)}
+.intro:after{content:"";position:absolute;right:-34px;top:-40px;width:128px;height:128px;border-radius:50%;background:var(--accent-soft)}
+.intro>*{position:relative;z-index:1}
+.chip-tag{display:inline-block;border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
+.intro h1{font-size:23px;line-height:1.35;font-weight:900;letter-spacing:-.03em;margin-top:12px;text-wrap:balance}
+.intro p{margin-top:10px;font-size:14px;color:var(--muted);line-height:1.6}
+.intro p b{color:var(--ink)}
+
+/* 홈: 입력 카드 */
+.card{background:var(--surface);border-radius:28px;padding:16px;box-shadow:var(--shadow)}
+.tabs{display:flex;background:var(--soft);border-radius:18px;padding:4px}
+.tabs button{flex:1;min-height:44px;border-radius:14px;font-size:14px;font-weight:700;color:var(--muted)}
+.tabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 5px rgba(15,23,42,.12)}
+.samplebar{display:flex;align-items:center;justify-content:space-between;margin:16px 4px 8px}
+.samplebar b{font-size:13px;color:var(--muted)}
+.link{font-size:13px;color:var(--muted);min-height:32px;padding:0 4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.sc{flex:none;min-height:42px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.sc:hover{border-color:#b7c9f5}
+.sc.on{background:var(--accent-soft);border-color:#b7c9f5;color:var(--accent)}
+.box{margin-top:6px;border:1.5px solid var(--line);border-radius:20px;padding:12px 14px}
+.box:focus-within{border-color:var(--accent)}
+.box textarea{display:block;width:100%;height:150px;border:0;outline:0;resize:none;font:inherit;font-size:15px;line-height:1.65;color:var(--ink);background:transparent}
+.box input{display:block;width:100%;min-height:48px;border:0;outline:0;font:inherit;font-size:15px;color:var(--ink);background:transparent}
+.box ::placeholder{color:#8a96ad}
+.helper{display:flex;justify-content:space-between;gap:10px;margin:10px 4px 0;font-size:12.5px;color:var(--muted)}
+.banner{margin-top:12px;border-radius:16px;padding:12px 14px;font-size:14px;display:flex;gap:9px;align-items:flex-start;background:var(--con-soft);color:var(--con);border:1px solid var(--con-line)}
 .banner svg{flex:none;margin-top:3px}
-.sec{font-size:13px;font-weight:700;color:var(--muted);margin:26px 0 10px}
-.samples{display:flex;flex-direction:column;gap:10px}
-.sample{display:block;width:100%;text-align:left;background:var(--surface);border-radius:22px;padding:14px 16px;box-shadow:var(--shadow);border:2px solid transparent}
-.sample:hover,.sample.sel{border-color:var(--accent)}
-.tag{display:inline-block;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:500;background:var(--accent-soft);color:var(--accent-ink)}
-.sample b{display:block;font-size:15.5px;margin:8px 0 3px}
-.sample .p{font-size:13px;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.foot{flex:none;padding:12px 20px 20px;background:var(--bg);border-top:1px solid var(--line)}
-.cta{width:100%;min-height:54px;border-radius:99px;background:var(--accent);color:var(--on-accent);font-size:16px;font-weight:700}
-.cta:disabled{background:#b9c6e8;cursor:not-allowed}
-.note{font-size:11.5px;color:var(--muted);text-align:center;margin-top:9px;line-height:1.5}
+.cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:58px;margin-top:14px;border-radius:20px;background:var(--dark);color:#fff;font-size:16px;font-weight:700}
+.cta svg{color:#38bdf8}
+.cta:disabled{background:#aab6cc;cursor:not-allowed}
+.cta:disabled svg{color:#fff}
+.src{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:12px 16px}
+.src b{font-size:12.5px;color:var(--muted);flex:none}
+.src div{display:flex;flex-wrap:wrap;gap:6px}
+.src span{font-size:12.5px;padding:5px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.fine{font-size:12px;color:var(--muted);text-align:center;line-height:1.6;padding:0 6px}
+.fine button{text-decoration:underline;font-size:12px;color:var(--muted);min-height:32px}
 
 /* 수사 중 */
 .load{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 36px;text-align:center}
-.load .art{animation:tilt 2.4s ease-in-out infinite}
-@keyframes tilt{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
-.load h2{font-weight:700;font-size:22px;margin-top:18px}
-.load p{margin-top:8px;font-size:14px;color:var(--muted);max-width:25ch}
-.dots{display:flex;gap:7px;margin-top:20px}
-.dots i{width:9px;height:9px;border-radius:50%;background:var(--accent);opacity:.25;animation:dot 1.2s ease-in-out infinite}
-.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
-@keyframes dot{0%,100%{opacity:.25}40%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.load .art,.dots i{animation:none}.dots i{opacity:.7}}
+.spinner{width:56px;height:56px;border-radius:50%;border:5px solid #d5e1fb;border-top-color:var(--accent);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.load h2{font-size:21px;font-weight:700;margin-top:24px}
+.load p{margin-top:8px;font-size:14px;color:var(--muted);max-width:26ch}
+@media (prefers-reduced-motion:reduce){.spinner{animation:none;border-top-color:#d5e1fb;border-right-color:var(--accent)}}
 
 /* 결과 */
-.sum{background:var(--surface);border-radius:28px;padding:18px;box-shadow:var(--shadow);margin-top:6px}
-.say{display:flex;align-items:center;gap:10px}
-.bubble{position:relative;flex:1;background:var(--yellow-soft);border-radius:20px;padding:11px 14px;font-size:14.5px;font-weight:500;line-height:1.5}
-.bubble:before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:0;border-right-color:var(--yellow-soft)}
-.sum h2{font-size:17px;line-height:1.4;margin-top:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sum .sub{font-size:13px;color:var(--muted);margin-top:2px}
-.bar{display:flex;height:12px;border-radius:7px;overflow:hidden;gap:2px;background:var(--soft);margin-top:14px}
-.bar i{display:block;height:100%}
-.bar .e{background:var(--ent-line)}.bar .n{background:var(--neu-line)}.bar .c{background:var(--con-line)}
-.legend{display:flex;gap:8px;margin-top:12px}
-.lg{flex:1;border-radius:16px;padding:9px 6px;text-align:center}
-.lg b{display:block;font-size:21px;line-height:1.15}.lg span{font-size:12px}
-.lg.e{background:var(--ent-soft);color:var(--ent)}.lg.n{background:var(--neu-soft);color:var(--neu)}.lg.c{background:var(--con-soft);color:var(--con)}
-.seg{display:flex;background:var(--soft);border-radius:99px;padding:4px;margin:18px 0 12px}
-.seg button{flex:1;min-height:40px;border-radius:99px;font-size:14px;font-weight:500;color:var(--muted)}
-.seg button.on{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 4px rgba(31,42,68,.12)}
-.item{display:block;width:100%;text-align:left;background:var(--surface);border-radius:22px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow);border:2px solid transparent}
-.item:hover{border-color:#c6d3f2}
-.item .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.item .more{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:2px}
-.item p{font-size:14.5px;line-height:1.55;margin-top:9px}
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border-radius:99px;padding:4px 12px 4px 5px}
-.badge.ent{background:var(--ent-soft);color:var(--ent)}
-.badge.neu{background:var(--neu-soft);color:var(--neu)}
-.badge.con{background:var(--con-soft);color:var(--con)}
-.ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none}
-.ent .ic{background:var(--ent)}.neu .ic{background:#c58a12}.con .ic{background:var(--con)}
-.orig{background:var(--surface);border-radius:24px;padding:18px;font-size:15px;line-height:2;box-shadow:var(--shadow)}
-.orig .cl{border-radius:6px;padding:1px 3px;cursor:pointer;border-bottom:2.5px solid;background:none;font:inherit;color:inherit;text-align:left;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.orig .cl.ent{background:var(--ent-soft);border-color:var(--ent-line)}
-.orig .cl.neu{background:var(--neu-soft);border-color:var(--neu-line)}
-.orig .cl.con{background:var(--con-soft);border-color:var(--con-line)}
-.orig .cl sup{font-size:10.5px;font-weight:700;margin-left:2px}
+.rtop{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 18px 4px}
+.rtop .t{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;min-width:0}
+.rtop .t i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.rtop .t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtop .again{flex:none;min-height:40px;padding:0 4px;font-size:13.5px;font-weight:700;color:var(--accent)}
+.brief{background:var(--surface);border-radius:28px;padding:20px;box-shadow:var(--shadow)}
+.brief .lb{font-size:13px;font-weight:700;color:var(--muted)}
+.brief h2{font-size:21px;line-height:1.4;font-weight:900;letter-spacing:-.03em;margin-top:6px}
+.brief h2 .b{color:var(--accent)}.brief h2 .r{color:var(--con)}.brief h2 .g{color:var(--ent)}.brief h2 .a{color:var(--neu)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
+.tile{border-radius:18px;padding:11px 10px 11px 12px;border:1.5px solid}
+.tile .h{display:flex;align-items:center;justify-content:space-between;gap:2px;font-size:12px;font-weight:700;white-space:nowrap}
+.tile strong{display:block;font-size:26px;line-height:1.2;margin-top:6px;font-weight:900}
+.tile.ent{background:var(--ent-soft);border-color:var(--ent-line);color:var(--ent)}
+.tile.neu{background:var(--neu-soft);border-color:var(--neu-line);color:var(--neu)}
+.tile.con{background:var(--con-soft);border-color:var(--con-line);color:var(--con)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;margin:0 -2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.fl{flex:none;min-height:42px;display:flex;align-items:center;gap:6px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:700;white-space:nowrap}
+.fl.on{background:var(--dark);border-color:var(--dark);color:#fff}
+.claim{background:var(--surface);border-radius:26px;padding:18px;box-shadow:var(--shadow)}
+.claim .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:6px 13px 6px 10px;font-size:13.5px;font-weight:700}
+.badge.ent{background:var(--ent-soft);color:var(--ent);border:1px solid var(--ent-line)}
+.badge.neu{background:var(--neu-soft);color:var(--neu);border:1px solid var(--neu-line)}
+.badge.con{background:var(--con-soft);color:var(--con);border:1px solid var(--con-line)}
+.cat{font-size:12.5px;font-weight:500;color:var(--muted);background:var(--bg);border-radius:10px;padding:5px 10px}
+.quote{margin-top:14px;border-radius:16px;padding:12px 14px;border-left:4px solid}
+.quote.ent{background:var(--ent-soft);border-color:var(--ent-bar)}
+.quote.neu{background:var(--neu-soft);border-color:var(--neu-bar)}
+.quote.con{background:var(--con-soft);border-color:var(--con-bar)}
+.quote small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.quote p{margin-top:2px;font-size:15.5px;line-height:1.55;font-weight:700}
+.opinion{margin-top:16px}
+.opinion .h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.opinion .h b{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--accent)}
+.opinion .h span{font-size:12px;color:var(--muted)}
+.opinion p{margin-top:6px;font-size:14.5px;line-height:1.7;color:#27324b}
+.opinion small{display:block;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.acc{margin-top:14px;border:1.5px solid var(--line);border-radius:18px;overflow:hidden}
+.acc>button{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 14px;font-size:14px;font-weight:700;background:var(--surface);text-align:left}
+.acc>button svg:last-child{margin-left:auto;transition:transform .2s;color:var(--muted)}
+.acc>button[aria-expanded="false"] svg:last-child{transform:rotate(180deg)}
+.acc .body{border-top:1px solid var(--line);padding:4px 14px 6px;background:#fafbfd}
+.ev{padding:12px 0;border-top:1px solid var(--line)}
+.ev:first-child{border-top:0}
+.ev .tg{display:block;font-size:11.5px;font-weight:700;color:var(--accent);margin-bottom:2px}
+.ev b{display:block;font-size:13.5px;line-height:1.5}
+.ev p{margin-top:3px;font-size:13px;line-height:1.65;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:24px 0}
+.note{font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
 
-/* 시트 */
-.scrim{position:absolute;inset:0;background:rgba(31,42,68,.42);opacity:0;pointer-events:none;transition:opacity .2s}
+/* 소개 시트 */
+.scrim{position:absolute;inset:0;background:rgba(15,23,42,.42);opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;background:var(--surface);border-radius:30px 30px 0 0;transform:translateY(105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;display:flex;flex-direction:column}
 .sheet.on{transform:none;visibility:visible;transition:transform .25s ease}
 @media (prefers-reduced-motion:reduce){.sheet,.scrim{transition:none}}
 .grab{width:42px;height:5px;border-radius:3px;background:#d3daea;margin:10px auto 4px;flex:none}
 .sheet .in{overflow:auto;padding:10px 22px 26px}
-.sheet .row{display:flex;align-items:center;gap:10px}
-.sheet .conf{font-size:13px;color:var(--muted)}
-.sheet .claim{font-size:16.5px;line-height:1.55;font-weight:500;margin-top:12px}
-.memo{margin-top:14px;border-radius:20px;padding:13px 15px;font-size:14px;line-height:1.6}
-.memo.ent{background:var(--ent-soft)}.memo.neu{background:var(--neu-soft)}.memo.con{background:var(--con-soft)}
-.memo b{display:block;font-size:12.5px;margin-bottom:3px}
-.memo.ent b{color:var(--ent)}.memo.neu b{color:var(--neu)}.memo.con b{color:var(--con)}
-.memo small{display:block;font-size:11.5px;color:var(--muted);margin-top:6px}
-.sheet h3{font-size:13px;font-weight:700;color:var(--muted);margin:20px 0 8px}
-.ev{border:2px solid var(--line);border-radius:20px;padding:12px 14px;margin-bottom:8px}
-.ev.key{border-color:#b9c9f3;background:#f6f8ff}
-.ev .tg{display:block;font-size:11.5px;font-weight:700;color:var(--accent-ink);margin-bottom:3px}
-.ev .s{font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:6px}
-.ev .s b{color:var(--accent-ink);margin-right:4px}
-.ev .t{font-size:13.5px;line-height:1.65}
-.close{margin-top:12px;width:100%;min-height:48px;border-radius:99px;background:var(--soft);font-weight:700;font-size:15px;color:#3b4766}
+.sheet h3{font-size:20px;font-weight:900;margin:6px 0 2px}
 .steps{list-style:none;padding:0;margin-top:14px;display:flex;flex-direction:column;gap:12px}
 .steps li{display:flex;gap:12px;font-size:14px;color:var(--muted);line-height:1.6}
 .steps li b{color:var(--ink)}
-.steps .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-weight:700;font-size:13px;display:grid;place-items:center;margin-top:1px}
-.warnbox{margin-top:16px;background:var(--yellow-soft);border-radius:20px;padding:13px 15px;font-size:13.5px;line-height:1.6;color:#6b4a00}
-.warnbox b{color:#6b4a00}
+.steps .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px;display:grid;place-items:center;margin-top:1px}
+.warnbox{margin-top:16px;background:var(--neu-soft);border:1px solid var(--neu-line);border-radius:18px;padding:13px 15px;font-size:13.5px;line-height:1.6;color:#6b4a00}
+.close{margin-top:14px;width:100%;min-height:50px;border-radius:16px;background:var(--soft);font-weight:700;font-size:15px}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <symbol id="motif" viewBox="0 0 120 104">
-      <path d="M30 20h40a20 20 0 0 1 20 20v14a20 20 0 0 1-20 20H48L26 90l3-16a20 20 0 0 1-19-20V40a20 20 0 0 1 20-20z" fill="#86bafa"/>
-      <rect x="22" y="34" width="46" height="7" rx="3.5" fill="#fff" opacity=".9"/>
-      <rect x="22" y="47" width="32" height="7" rx="3.5" fill="#fff" opacity=".9"/>
-      <rect x="22" y="60" width="40" height="7" rx="3.5" fill="#fff" opacity=".9"/>
-      <path d="M96 76l16 18" stroke="#f2b84b" stroke-width="10" stroke-linecap="round"/>
-      <circle cx="82" cy="62" r="24" fill="#fff" fill-opacity=".55" stroke="#2f4058" stroke-width="5.5"/>
-      <path d="M68 55a15 15 0 0 1 11-9" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
-    </symbol>
-    <symbol id="i-ent" viewBox="0 0 20 20"><path d="M5.5 10.5l3 3 6-6.5" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-    <symbol id="i-neu" viewBox="0 0 20 20"><path d="M7.6 7.6a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2.9-1.2 1.8" stroke="#fff" stroke-width="2.1" stroke-linecap="round" fill="none"/><circle cx="10" cy="14.6" r="1.25" fill="#fff"/></symbol>
-    <symbol id="i-con" viewBox="0 0 20 20"><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" stroke="#fff" stroke-width="2.3" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-ent" viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="currentColor" opacity=".16"/><rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.4 10.3l2.4 2.4 4.8-5.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-neu" viewBox="0 0 20 20"><path d="M10 3L18 16.5H2z" fill="currentColor" opacity=".16"/><path d="M10 3L18 16.5H2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 8v4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-con" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="currentColor" opacity=".16"/><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.2 7.2l5.6 5.6M12.8 7.2l-5.6 5.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.7" cy="8.7" r="5.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12.8 12.8L17 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 20 20"><path d="M10 2.5l6 2.3v4.6c0 3.8-2.5 6.6-6 8.1-3.5-1.5-6-4.3-6-8.1V4.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.4 10l2 2 3.4-3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 20 20"><path d="M5 12l5-5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
     <symbol id="i-warn" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="13.7" r="1.1" fill="currentColor"/></symbol>
-    <symbol id="i-chev" viewBox="0 0 20 20"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-    <symbol id="i-back" viewBox="0 0 20 20"><path d="M12 5l-5 5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
   </defs>
 </svg>
 
@@ -172,153 +170,165 @@ svg{display:block}
 
   <!-- 홈 -->
   <section class="screen on" id="s-home" aria-label="입력 화면">
-    <div class="top">
-      <div class="logo"><span class="wordmark">주사탐정</span></div>
-      <button class="pill" id="btn-about">소개</button>
-    </div>
     <div class="scroll">
-      <div class="hero">
-        <div>
-          <h1>이 후기,<br>진짜일까<br>광고일까?</h1>
-          <p class="slogan">주사탐정이 수사합니다.</p>
+      <section class="intro">
+        <span class="chip-tag">마운자로 · 위고비 팩트체커</span>
+        <h1>다이어트 주사 후기,<br>공식 근거로 팩트체크하세요</h1>
+        <p>블로그 글이나 URL을 넣으면 <b>식약처·관세청</b> 기준으로 한 줄씩 검증해 드려요.</p>
+      </section>
+
+      <section class="card" aria-label="입력">
+        <div class="tabs" role="tablist">
+          <button class="on" id="m-text" role="tab" aria-selected="true">블로그 본문 붙여넣기</button>
+          <button id="m-url" role="tab" aria-selected="false">블로그 URL 입력</button>
         </div>
-        <svg class="art" width="118" height="102" aria-hidden="true"><use href="#motif"/></svg>
-      </div>
-      <p class="lead">마운자로·위고비 후기 속 주장을 공식 근거와 하나씩 대조해 드려요.</p>
 
-      <div class="field">
-        <label for="ta">수사할 글</label>
-        <textarea id="ta" placeholder="후기 글을 붙여넣거나 블로그 주소(URL)를 넣어주세요."></textarea>
-        <div class="meta"><span>글 본문과 URL 모두 가능해요</span><span><span id="cnt">0</span>자</span></div>
-      </div>
-      <div id="miss" class="banner" role="alert" hidden><svg width="18" height="18" aria-hidden="true"><use href="#i-warn"/></svg><span id="miss-t"></span></div>
+        <div id="p-text">
+          <div class="samplebar"><b>빠른 테스트용 샘플 글 채우기</b><button class="link" id="clear">지우기</button></div>
+          <div class="chips" id="samples"></div>
+          <div class="box"><textarea id="ta" aria-label="블로그 본문" placeholder="후기 글을 붙여넣어 주세요."></textarea></div>
+          <div class="helper"><span>문장 단위로 주장 추출 후 공식 DB 대조</span><span><span id="cnt">0</span>자</span></div>
+        </div>
+        <div id="p-url" hidden>
+          <div class="box" style="margin-top:16px"><input id="url" type="url" inputmode="url" autocomplete="off" aria-label="블로그 URL" placeholder="https://blog.naver.com/..."></div>
+          <div class="helper"><span>주소에서 본문을 가져와 검증해요 (네이버 블로그 등)</span></div>
+        </div>
 
-      <p class="sec">이런 글로 먼저 체험해 보세요</p>
-      <div class="samples" id="samples"></div>
-    </div>
-    <div class="foot">
-      <button class="cta" id="go" disabled>수사 시작하기</button>
-      <p class="note">공식 근거 58개와 비교해요 · 정확도 약 65~70%, 오판이 있을 수 있어요.<br>마운자로·위고비와 무관한 글은 대부분 '판단 불가'로 나와요.</p>
+        <div id="miss" class="banner" role="alert" hidden><svg width="18" height="18" aria-hidden="true"><use href="#i-warn"/></svg><span id="miss-t"></span></div>
+        <button class="cta" id="go" disabled><svg width="20" height="20" aria-hidden="true"><use href="#i-search"/></svg>주사 탐정에게 검증 맡기기</button>
+      </section>
+
+      <section class="src" aria-label="연동 공식 기준"><b>연동 공식 기준</b><div><span>식품의약품안전처</span><span>관세청</span><span>질병관리청</span></div></section>
+      <p class="fine">정확도는 약 65~70%로 오판이 있을 수 있어요. 마운자로·위고비와 무관한 글은 대부분 '판단 불가'로 나와요. <button id="btn-about">이용 안내</button></p>
     </div>
   </section>
 
   <!-- 수사 중 -->
   <section class="screen" id="s-load" aria-live="polite">
     <div class="load">
-      <svg class="art" width="150" height="130" aria-hidden="true"><use href="#motif"/></svg>
-      <h2>수사 중이에요</h2>
-      <p>주장을 골라 근거와 대조하고 있어요. URL이면 본문을 가져오느라 조금 더 걸려요.</p>
-      <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="spinner" aria-hidden="true"></div>
+      <h2>주사 탐정이 수사 중이에요</h2>
+      <p>주장을 골라 공식 근거와 대조하고 있어요. URL이면 본문을 가져오느라 조금 더 걸려요.</p>
     </div>
   </section>
 
   <!-- 결과 -->
   <section class="screen" id="s-res" aria-label="결과 화면">
-    <div class="top">
-      <button class="pill" id="back" style="display:flex;align-items:center;gap:2px;padding-left:9px"><svg width="18" height="18" aria-hidden="true"><use href="#i-back"/></svg>다시 입력</button>
-      <button class="pill" id="btn-about2">소개</button>
-    </div>
+    <div class="rtop"><div class="t"><i aria-hidden="true"></i><span id="r-title">검증 리포트</span></div><button class="again" id="back">다시 입력하기</button></div>
     <div class="scroll" id="res-scroll">
-      <div class="sum">
-        <div class="say">
-          <svg width="60" height="52" aria-hidden="true" style="flex:none"><use href="#motif"/></svg>
-          <p class="bubble" id="verdict"></p>
-        </div>
-        <h2 id="res-title"></h2>
-        <p class="sub" id="res-sub"></p>
-        <div class="bar" id="bar" role="img" aria-label="판정 비율"></div>
-        <div class="legend" id="legend"></div>
-      </div>
-      <div class="seg" role="tablist"><button class="on" id="t-list" role="tab">주장별 보기</button><button id="t-orig" role="tab">원문에서 보기</button></div>
+      <section class="brief">
+        <p class="lb">주사 탐정 종합 브리핑</p>
+        <h2 id="r-head"></h2>
+        <div class="tiles" id="tiles"></div>
+      </section>
+      <div class="filters" id="filters" role="tablist"></div>
       <div id="list"></div>
-      <div class="orig" id="orig" hidden></div>
       <p class="note" id="trunc" hidden></p>
-      <p class="note" style="margin-top:14px">자동 판정은 참고용이에요. 약 복용·구매 결정은 의사·약사와 상의하세요.</p>
+      <p class="note">자동 판정은 참고용이에요. 약 복용·구매 결정은 의사·약사와 상의하세요. <button id="btn-about2" style="text-decoration:underline;font-size:12px;color:var(--muted);min-height:32px">이용 안내</button></p>
     </div>
   </section>
 
   <div class="scrim" id="scrim"></div>
-  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="상세"><div class="grab"></div><div class="in" id="sheet-in"></div></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="이용 안내"><div class="grab"></div><div class="in" id="sheet-in"></div></div>
 </main>
 
 <script>
-const SAMPLES=[{"id": "A", "title": "마운자로 시작 용량·보관 정리", "tag": "용법·보관", "text": "일반적인 성인 시작 용량은 2.5mg을 주 1회, 4주간 사용하는 방식이에요. 비만치료제는 의사 처방 아래 적절히 써도 설사, 구토, 급성 췌장염 같은 부작용 가능성이 있습니다. 냉장 보관이 어려운 경우 30℃ 이하에서 21일 이내 사용 가능한 조건이 안내되어 있습니다."}, {"id": "B", "title": "해외 약 반입, 이것만 알면 돼요", "tag": "해외 반입", "text": "2026년 11월 12일부터 해외에서 정상적으로 처방·구매한 자가 치료용 의약품은 6병까지 반입할 수 있고, 6병을 넘으면 3개월 복용량까지 허용됩니다. 해외에서 처방받았다고 해서 국내 반입이 무조건 허용되는 것은 아닙니다. 식약처와 관세청은 2026년 11월 12일 보도설명자료에서 3개월분을 반입한 사람이 단기간에 또 반입하는 것은 허용 취지에 맞지 않는다고 밝혔어요. 해외에서 개인이 직접 구매해 들여온 의약품은 국내 의약품 부작용 피해구제 제도의 보호를 전혀 받을 수 없습니다."}, {"id": "C", "title": "청소년도 맞을 수 있나요?", "tag": "청소년 처방", "text": "허가사항은 처음 체질량지수(BMI)가 성인의 30에 해당하는 비만이면서 체중이 60kg을 넘는 청소년을 대상으로 적고 있습니다. 체중 기준: 60kg 이상"}];
-const LAB={ent:{n:'근거 있음'},neu:{n:'판단 불가'},con:{n:'근거와 모순'}};
+const SAMPLES=[{"id": "A", "title": "마운자로 시작 용량·보관 정리", "tag": "용법·보관", "chip": "샘플 1: 용법·보관", "text": "일반적인 성인 시작 용량은 2.5mg을 주 1회, 4주간 사용하는 방식이에요. 비만치료제는 의사 처방 아래 적절히 써도 설사, 구토, 급성 췌장염 같은 부작용 가능성이 있습니다. 냉장 보관이 어려운 경우 30℃ 이하에서 21일 이내 사용 가능한 조건이 안내되어 있습니다."}, {"id": "B", "title": "해외 약 반입, 이것만 알면 돼요", "tag": "해외 반입", "chip": "샘플 2: 해외 반입", "text": "2026년 11월 12일부터 해외에서 정상적으로 처방·구매한 자가 치료용 의약품은 6병까지 반입할 수 있고, 6병을 넘으면 3개월 복용량까지 허용됩니다. 해외에서 처방받았다고 해서 국내 반입이 무조건 허용되는 것은 아닙니다. 식약처와 관세청은 2026년 11월 12일 보도설명자료에서 3개월분을 반입한 사람이 단기간에 또 반입하는 것은 허용 취지에 맞지 않는다고 밝혔어요. 해외에서 개인이 직접 구매해 들여온 의약품은 국내 의약품 부작용 피해구제 제도의 보호를 전혀 받을 수 없습니다."}, {"id": "C", "title": "청소년도 맞을 수 있나요?", "tag": "청소년 처방", "chip": "샘플 3: 청소년 처방", "text": "허가사항은 처음 체질량지수(BMI)가 성인의 30에 해당하는 비만이면서 체중이 60kg을 넘는 청소년을 대상으로 적고 있습니다. 체중 기준: 60kg 이상"}];
+const LAB={ent:'근거 있음',neu:'판단 불가',con:'근거와 모순'};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const icon=(v,w=12)=>`<svg width="${w}" height="${w}" aria-hidden="true"><use href="#i-${v}"/></svg>`;
-let cur=null, busy=false;
+const ic=(v,w=18)=>`<svg width="${w}" height="${w}" aria-hidden="true"><use href="#i-${v}"/></svg>`;
+let mode='text', curSample=null, cur=null, filter='all', busy=false;
 
 function show(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
-function badge(v){return `<span class="badge ${v}"><span class="ic">${icon(v,14)}</span>${LAB[v].n}</span>`;}
-
-/* 홈 */
-$('#samples').innerHTML=SAMPLES.map(p=>`<button class="sample" data-id="${p.id}"><span class="tag">${esc(p.tag)}</span><b>${esc(p.title)}</b><span class="p">${esc(p.text)}</span></button>`).join('');
-$('#samples').addEventListener('click',e=>{const b=e.target.closest('.sample'); if(!b)return; const p=SAMPLES.find(x=>x.id===b.dataset.id); $$('.sample').forEach(x=>x.classList.toggle('sel',x===b)); $('#ta').value=p.text; clearErr(); sync();});
-function sync(){const n=$('#ta').value.trim().length; $('#cnt').textContent=$('#ta').value.length; $('#go').disabled=busy||n<10;}
 function clearErr(){$('#miss').hidden=true; $('#miss-t').textContent='';}
-function showErr(msg){$('#miss-t').textContent=msg; $('#miss').hidden=false;}
-$('#ta').addEventListener('input',()=>{$$('.sample').forEach(x=>x.classList.remove('sel'));clearErr();sync();});
+function showErr(m){$('#miss-t').textContent=m; $('#miss').hidden=false;}
 
-/* 수사 시작: 실제 /api/verify 응답을 기다리는 동안만 '수사 중' 화면을 보여준다 */
+/* ---------- 홈 ---------- */
+$('#samples').innerHTML=SAMPLES.map(p=>`<button class="sc" data-id="${p.id}">${esc(p.chip)}</button>`).join('');
+function value(){return (mode==='url'?$('#url').value:$('#ta').value).trim();}
+function valid(){const v=value(); return mode==='url'?/^https?:\/\/\S+$/i.test(v):v.length>=10;}
+function sync(){ $('#cnt').textContent=$('#ta').value.length; $('#go').disabled=busy||!valid(); }
+function setMode(m){
+  mode=m; clearErr();
+  $('#m-text').classList.toggle('on',m==='text'); $('#m-url').classList.toggle('on',m==='url');
+  $('#m-text').setAttribute('aria-selected',m==='text'); $('#m-url').setAttribute('aria-selected',m==='url');
+  $('#p-text').hidden=m!=='text'; $('#p-url').hidden=m!=='url'; sync();
+}
+$('#m-text').onclick=()=>setMode('text'); $('#m-url').onclick=()=>setMode('url');
+$('#samples').addEventListener('click',e=>{const b=e.target.closest('.sc'); if(!b)return; const p=SAMPLES.find(x=>x.id===b.dataset.id);
+  $$('.sc').forEach(x=>x.classList.toggle('on',x===b)); $('#ta').value=p.text; curSample=p; clearErr(); sync();});
+$('#clear').onclick=()=>{$('#ta').value=''; curSample=null; $$('.sc').forEach(x=>x.classList.remove('on')); clearErr(); sync(); $('#ta').focus();};
+$('#ta').addEventListener('input',()=>{curSample=null; $$('.sc').forEach(x=>x.classList.remove('on')); clearErr(); sync();});
+$('#url').addEventListener('input',()=>{clearErr(); sync();});
+
 $('#go').addEventListener('click',async()=>{
-  const v=$('#ta').value.trim(); if(v.length<10||busy)return;
-  const body=/^https?:\/\/\S+$/i.test(v)?{url:v}:{text:v};
+  if(busy||!valid())return;
+  const v=value(); const body=mode==='url'||/^https?:\/\/\S+$/i.test(v)?{url:v}:{text:v};
   busy=true; clearErr(); sync(); show('s-load');
   try{
     const r=await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     let d=null; try{d=await r.json();}catch(_){}
     if(!r.ok||!d||d.error){ throw new Error((d&&d.error)||'서버 응답을 처리하지 못했어요.'); }
     if(!d.claims.length){ throw new Error('검증할 만한 주장을 찾지 못했어요. 수치나 효과·부작용 등을 설명하는 문장이 있는 글을 넣어 보세요.'); }
-    cur=d; renderRes(); show('s-res'); $('#res-scroll').scrollTop=0;
+    cur=d; filter='all'; renderRes(); show('s-res'); $('#res-scroll').scrollTop=0;
   }catch(e){
     show('s-home'); showErr(e instanceof TypeError?'서버에 연결하지 못했어요. 서버가 켜져 있는지 확인해 주세요.':e.message);
   }finally{ busy=false; sync(); }
 });
 
-/* 결과 */
+/* ---------- 결과 ---------- */
+const CATS=[[/관세|반입|통관|직구|세관|특송|우편|휴대|해외/,'통관·법규'],[/부작용|구토|설사|췌장|메스꺼|변비|이상\s?반응|이상사례/,'부작용'],[/보관|냉장|°C|℃|개봉|유효/,'보관·사용'],[/용량|mg|증량|투여|복용|주\s?1회|시작/,'용법·용량'],[/처방|전문의약품|의사|약국|BMI|체질량|청소년|임신|수유|허가|대상|체중/,'처방·대상']];
+function cat(c){const t=c.text+' '+(c.ev[0]?c.ev[0].s+' '+c.ev[0].t:''); const m=CATS.find(x=>x[0].test(t)); return m?m[1]:'일반';}
+function headline(cnt,n){
+  const N=`<span class="b">${n}건</span>`;
+  if(cnt.con) return `총 ${N}의 주장 중 <span class="r">${cnt.con}건</span>이<br>공식 근거와 모순돼요!`;
+  if(cnt.neu) return `총 ${N}의 주장 중 <span class="a">${cnt.neu}건</span>은<br>근거만으로 확인되지 않아요.`;
+  return `총 ${N}의 주장이 모두<br><span class="g">공식 근거와 일치</span>해요.`;
+}
 function renderRes(){
-  const cs=cur.claims, cnt={ent:0,neu:0,con:0}; cs.forEach(c=>cnt[c.v]++); const n=cs.length;
-  $('#verdict').textContent = cnt.con? `수상한 주장이 ${cnt.con}개 있어요. 먼저 확인해 보세요.` : cnt.neu? `근거만으로는 확인되지 않는 주장이 ${cnt.neu}개 있어요.` : '확인한 주장은 모두 근거와 일치해요.';
-  $('#res-title').textContent = cur.source==='url' && cur.title ? cur.title : '입력한 글';
-  $('#res-sub').textContent = `주장 ${n}개를 확인했어요`;
-  $('#bar').innerHTML=['ent','neu','con'].filter(k=>cnt[k]).map(k=>`<i class="${k[0]}" style="flex:${cnt[k]}"></i>`).join('');
-  $('#legend').innerHTML=['ent','neu','con'].map(k=>`<div class="lg ${k[0]}"><b>${cnt[k]}</b><span>${LAB[k].n}</span></div>`).join('');
-  const tr=$('#trunc'); tr.hidden=!cur.truncated; tr.textContent=cur.truncated?`주장 후보가 ${cur.n_candidates}개라 앞의 ${n}개만 확인했어요.`:'';
+  const cs=cur.claims, cnt={ent:0,neu:0,con:0}; cs.forEach(c=>cnt[c.v]++);
+  const label=cur.source==='url'&&cur.title?cur.title:(curSample?curSample.chip.replace(/^샘플 (\d+): /,'샘플 $1 (')+')':'입력한 글');
+  $('#r-title').textContent='검증 리포트 · '+label;
+  $('#r-head').innerHTML=headline(cnt,cs.length);
+  $('#tiles').innerHTML=['ent','neu','con'].map(k=>`<div class="tile ${k}"><div class="h"><span>${LAB[k]}</span>${ic(k,18)}</div><strong>${cnt[k]}건</strong></div>`).join('');
+  const f=[['all',`전체 (${cs.length})`,''],['con',LAB.con,'con'],['neu',LAB.neu,'neu'],['ent',LAB.ent,'ent']];
+  $('#filters').innerHTML=f.map(([k,t,i])=>`<button class="fl ${filter===k?'on':''}" role="tab" aria-selected="${filter===k}" data-f="${k}">${i?ic(i,16):''}${t}</button>`).join('');
   const rank={con:0,neu:1,ent:2};
-  $('#list').innerHTML=[...cs].sort((a,b)=>rank[a.v]-rank[b.v]).map(c=>`<button class="item" data-id="${c.id}"><span class="head">${badge(c.v)}<span class="more">자세히 ${icon('chev',16)}</span></span><p>${esc(c.text)}</p></button>`).join('');
-  let h=esc(cur.text);
-  cs.forEach(c=>{ const e=esc(c.text); h=h.replace(e,`<button class="cl ${c.v}" data-id="${c.id}">${e}<sup aria-label="${LAB[c.v].n}">${{ent:'✓',neu:'?',con:'✕'}[c.v]}</sup></button>`); });
-  $('#orig').innerHTML=h.replace(/\n/g,'<br>'); tab('list');
+  const shown=[...cs].filter(c=>filter==='all'||c.v===filter).sort((a,b)=>rank[a.v]-rank[b.v]);
+  $('#list').innerHTML=shown.length?shown.map(card).join(''):'<p class="empty">해당하는 주장이 없어요.</p>';
+  const tr=$('#trunc'); tr.hidden=!cur.truncated; tr.textContent=cur.truncated?`주장 후보가 ${cur.n_candidates}개라 앞의 ${cs.length}개만 확인했어요.`:'';
 }
-function tab(w){ $('#t-list').classList.toggle('on',w==='list'); $('#t-orig').classList.toggle('on',w==='orig'); $('#list').hidden=w!=='list'; $('#orig').hidden=w!=='orig'; }
-$('#t-list').onclick=()=>tab('list'); $('#t-orig').onclick=()=>tab('orig');
+function card(c){
+  const ev=c.ev.map((e,i)=>`<div class="ev">${i===0?`<span class="tg">${c.v==='neu'?'가장 가까운 근거 (충분하지 않음)':'판정에 쓴 근거'}</span>`:''}<b>${esc(e.n)} · ${esc(e.s)}</b><p>${esc(e.t)}</p></div>`).join('');
+  const open=c.v==='con';
+  return `<article class="claim" data-id="${c.id}" style="margin-bottom:12px">
+    <div class="top"><span class="badge ${c.v}">${ic(c.v,17)}${LAB[c.v]}</span>${cat(c)==='일반'?'':`<span class="cat">${esc(cat(c))}</span>`}</div>
+    <div class="quote ${c.v}"><small>원문 주장</small><p>“${esc(c.text)}”</p></div>
+    <div class="opinion"><div class="h"><b>${ic('search',16)}주사 탐정 소견</b><span>확신도 ${Math.round(c.conf*100)}%</span></div><p>${esc(c.why)}</p><small>소견은 규칙으로 만든 문구이고 판정은 학습한 BERT 모델이 해요.</small></div>
+    <div class="acc"><button aria-expanded="${open}" data-acc>${ic('shield',18)}공식 근거 출처${ic('chev',18)}</button><div class="body" ${open?'':'hidden'}>${ev}</div></div>
+  </article>`;
+}
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]'); if(!b)return; filter=b.dataset.f; renderRes();});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-acc]'); if(!b)return; const ex=b.getAttribute('aria-expanded')==='true'; b.setAttribute('aria-expanded',String(!ex)); b.nextElementSibling.hidden=ex;});
 $('#back').onclick=()=>show('s-home');
-$('#res-scroll').addEventListener('click',e=>{const b=e.target.closest('[data-id]'); if(b) openClaim(b.dataset.id);});
 
-/* 상세 시트 */
-function openSheet(html){ $('#sheet-in').innerHTML=html; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); $('#sheet-in').scrollTop=0; }
+/* ---------- 이용 안내 시트 ---------- */
 function closeSheet(){ $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); }
-$('#scrim').onclick=closeSheet; document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
-function openClaim(id){
-  const c=cur.claims.find(x=>x.id===id); if(!c)return;
-  const evh=c.ev.map((e,i)=>`<div class="ev ${i===0?'key':''}"><span class="tg">${i===0?(c.v==='neu'?'가장 가까운 근거 (충분하지 않음)':'판정에 쓴 근거'):'함께 찾은 근거'}</span><div class="s"><b>${esc(e.n)}</b>${esc(e.s)}</div><div class="t">${esc(e.t)}</div></div>`).join('');
-  openSheet(`<div class="row">${badge(c.v)}<span class="conf">확신도 ${Math.round(c.conf*100)}%</span></div><p class="claim">${esc(c.text)}</p>
-    <div class="memo ${c.v}"><b>수사 메모</b>${esc(c.why)}<small>메모는 규칙으로 만든 문구예요. 판정은 학습한 BERT 모델이 해요.</small></div>
-    <h3>근거 문장</h3>${evh}
-    <button class="close" onclick="closeSheet()">닫기</button>`);
-}
 function openAbout(){
-  openSheet(`<p style="font-weight:700;font-size:20px;margin:6px 0 2px">주사탐정은 이렇게 수사해요</p>
+  $('#sheet-in').innerHTML=`<h3>주사탐정은 이렇게 수사해요</h3>
   <ol class="steps">
     <li><span class="n">1</span><span><b>주장 고르기</b> 글을 문장으로 나누고, 검증할 만한 주장만 골라요(최대 12개).</span></li>
     <li><span class="n">2</span><span><b>근거 찾기</b> 식약처·관세청·질병관리청 문서 58개 문장 중 관련 있는 근거 3개를 검색해요.</span></li>
     <li><span class="n">3</span><span><b>판정하기</b> 한국어 BERT(klue/roberta-base를 KLUE-NLI와 팀 라벨 333개로 학습)가 근거마다 주장과 비교해 <b>근거 있음 · 판단 불가 · 근거와 모순</b> 중 하나로 판정해요. LLM은 쓰지 않아요.</span></li>
   </ol>
   <p class="warnbox"><b>알아두세요</b><br>근거 문서가 마운자로·위고비 관련 58개뿐이라 다른 주제의 글은 대부분 판단 불가가 나와요. 탐색적 수준이라 정확도는 약 65~70%이고 오판이 있을 수 있어요. 결과는 참고용이에요.</p>
-  <button class="close" onclick="closeSheet()">닫기</button>`);
+  <button class="close" id="sheet-close">닫기</button>`;
+  $('#sheet-close').onclick=closeSheet;
+  $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); $('#sheet-in').scrollTop=0;
 }
-$('#btn-about').onclick=openAbout; $('#btn-about2').onclick=openAbout;
+$('#btn-about').onclick=openAbout; $('#btn-about2').onclick=openAbout; $('#scrim').onclick=closeSheet;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
 sync();
 </script>
 </body>
