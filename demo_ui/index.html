@@ -66,6 +66,7 @@ svg{display:block}
 .box{border:1px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--card)}
 .box:focus-within{border-color:var(--accent)}
 .box textarea{display:block;width:100%;height:150px;border:0;outline:0;resize:none;font:inherit;font-size:15px;line-height:1.65;color:var(--ink);background:transparent}
+.box.single{padding:0 14px;border-radius:16px}
 .box input{display:block;width:100%;min-height:46px;border:0;outline:0;font:inherit;font-size:15px;color:var(--ink);background:transparent}
 .box ::placeholder{color:var(--muted);opacity:.7}
 .helper{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted)}
@@ -83,18 +84,18 @@ svg{display:block}
 .load p{margin-top:8px;font-size:14px;color:var(--muted);max-width:26ch}
 
 /* 결과 */
-.sub-clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .brief h2{font-size:20px;line-height:1.45;font-weight:700;letter-spacing:-.03em}
 .brief h2 .r{color:var(--con)}.brief h2 .g{color:var(--ent)}.brief h2 .a{color:var(--neu)}
 .blocks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.blk{border-radius:18px;padding:11px 12px}
+.blk{display:block;width:100%;text-align:left;border-radius:18px;padding:11px 12px;border:2px solid transparent;cursor:pointer;transition:transform .12s}
+.blk:not(:disabled):active{transform:scale(.97)}
+.blk.on{border-color:currentColor}
+.blk:disabled{opacity:.5;cursor:default}
 .blk small{display:flex;align-items:center;justify-content:space-between;gap:2px;font-size:12px;white-space:nowrap}
 .blk strong{display:block;font-size:24px;line-height:1.25;margin-top:4px;font-weight:700}
 .blk.ent{background:var(--ent-soft);color:var(--ent)}
 .blk.neu{background:var(--neu-soft);color:var(--neu)}
 .blk.con{background:var(--con-soft);color:var(--con)}
-.fchip{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:99px;background:var(--soft);font-size:14px;white-space:nowrap}
-.fchip.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
 .claims{display:flex;flex-direction:column;gap:16px}
 .claim .top2{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .verdict{display:flex;align-items:center;gap:8px;min-width:0}
@@ -160,17 +161,12 @@ svg{display:block}
           <div class="helper"><span>문장 단위로 주장 추출 후 공식 DB 대조</span><span><span id="cnt">0</span>자</span></div>
         </div>
         <div id="p-url" hidden>
-          <div class="box"><input id="url" type="url" inputmode="url" autocomplete="off" aria-label="블로그 URL" placeholder="https://blog.naver.com/..."></div>
-          <p class="helper" style="margin-top:12px"><span>주소에서 본문을 가져와 검증해요 (네이버 블로그 등)</span></p>
+          <div class="box single"><input id="url" type="url" inputmode="url" autocomplete="off" aria-label="블로그 URL" placeholder="https://blog.naver.com/..."></div>
         </div>
         <div id="miss" class="banner" role="alert" hidden><svg width="18" height="18" aria-hidden="true"><use href="#i-warn"/></svg><span id="miss-t"></span></div>
         <button class="btn" id="go" disabled>주사 탐정에게 검증 맡기기</button>
       </section>
 
-      <section class="card" aria-label="연동 공식 기준">
-        <span class="label">연동 공식 기준</span>
-        <div class="chips"><span class="chip">식품의약품안전처</span><span class="chip">관세청</span><span class="chip">질병관리청</span></div>
-      </section>
     </div>
   </section>
 
@@ -185,16 +181,12 @@ svg{display:block}
   <section class="screen" id="s-res" aria-label="결과 화면">
     <div class="scroll" id="res-scroll">
       <div class="ptitle"><h1>검증 결과</h1><button class="ghost" id="back">다시 입력</button></div>
-      <p class="psub sub-clamp" id="r-sub"></p>
       <section class="card brief">
         <span class="label">종합 브리핑</span>
         <h2 id="r-head"></h2>
         <div class="blocks" id="tiles"></div>
       </section>
-      <div class="chips scrollx" id="filters" role="tablist"></div>
       <div class="claims" id="list"></div>
-      <p class="note" id="trunc" hidden></p>
-      <p class="note">자동 판정은 참고용이에요. 약 복용·구매 결정은 의사·약사와 상의하세요.</p>
     </div>
   </section>
 </main>
@@ -262,16 +254,12 @@ function headline(cnt,n){
 }
 function renderRes(){
   const cs=cur.claims, cnt={ent:0,neu:0,con:0}; cs.forEach(c=>cnt[c.v]++);
-  $('#r-sub').textContent=cur.source==='url'&&cur.title?cur.title:(curSample?`샘플 ${curSample}: ${SAMPLES[curSample-1].tag}`:'입력한 글');
   $('#r-head').innerHTML=headline(cnt,cs.length);
-  $('#tiles').innerHTML=['ent','neu','con'].map(k=>`<div class="blk ${k}"><small><span>${LAB[k]}</span>${ic(k,15)}</small><strong>${cnt[k]}건</strong></div>`).join('');
-  const f=[['all',`전체 (${cs.length})`,''],['con',LAB.con,'con'],['neu',LAB.neu,'neu'],['ent',LAB.ent,'ent']];
-  $('#filters').innerHTML=f.map(([k,t,i])=>`<button class="fchip ${filter===k?'on':''}" role="tab" aria-selected="${filter===k}" data-f="${k}">${i?ic(i,14):''}${t}</button>`).join('');
+  $('#tiles').innerHTML=['ent','neu','con'].map(k=>`<button class="blk ${k}${filter===k?' on':''}" data-f="${k}" aria-pressed="${filter===k}" ${cnt[k]?'':'disabled'}><small><span>${LAB[k]}</span>${ic(k,15)}</small><strong>${cnt[k]}건</strong></button>`).join('');
   const rank={con:0,neu:1,ent:2};
   const shown=[...cs].filter(c=>filter==='all'||c.v===filter).sort((a,b)=>rank[a.v]-rank[b.v]);
   $('#list').className='claims'+(popNext?' pop':'');
   $('#list').innerHTML=shown.length?shown.map((c,i)=>card(c,i)).join(''):'<p class="empty">해당하는 주장이 없어요.</p>';
-  const tr=$('#trunc'); tr.hidden=!cur.truncated; tr.textContent=cur.truncated?`주장 후보가 ${cur.n_candidates}개라 앞의 ${cs.length}개만 확인했어요.`:'';
   popNext=false;
 }
 function card(c,i){
@@ -285,7 +273,7 @@ function card(c,i){
     <div class="acc"><button aria-expanded="${open}" data-acc><span>공식 근거 출처</span>${ic('chev',18)}</button><div ${open?'':'hidden'}>${ev}</div></div>
   </article>`;
 }
-$('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]'); if(!b)return; filter=b.dataset.f; renderRes();});
+$('#tiles').addEventListener('click',e=>{const b=e.target.closest('[data-f]'); if(!b||b.disabled)return; filter=filter===b.dataset.f?'all':b.dataset.f; renderRes();});   /* 같은 박스를 다시 누르면 전체 */
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-acc]'); if(!b)return; const ex=b.getAttribute('aria-expanded')==='true'; b.setAttribute('aria-expanded',String(!ex)); b.nextElementSibling.hidden=ex;});
 $('#back').onclick=()=>show('s-home');
 sync();
