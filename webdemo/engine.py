@@ -9,6 +9,9 @@ from webdemo.why import make_why, short_source
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_CLAIMS = 12
+# 모순 판정에 쓸 근거. 기본: 검색 1순위 근거만. OOF 3시드 평가(docs/agg_eval.md)에서 가짜 모순 13.3 -> 5.0건, 모순 정밀도 0.29 -> 0.42.
+# DEMO_CON_ANY=1 이면 예전처럼 근거 3개 중 최대 확률을 쓴다.
+CON_ANY = os.environ.get("DEMO_CON_ANY", "0") == "1"
 V = {"근거 있음": "ent", "판단 불가": "neu", "근거와 모순": "con"}
 
 
@@ -43,8 +46,12 @@ class Engine:
         def lead_idx(col):      # 확률이 거의 같으면(최대-0.02 이내) 검색 순위가 높은 근거를 대표로
             top = float(P[:, col].max())
             return next(j for j in range(len(P)) if P[j, col] >= top - 0.02)
-        ie, ic, inn = lead_idx(0), lead_idx(2), lead_idx(1)
-        be, bc = float(P[:, 0].max()), float(P[:, 2].max())      # 판정은 근거 3개 중 최대 확률(기존 decide 와 동일)
+        ie, inn = lead_idx(0), lead_idx(1)
+        be = float(P[:, 0].max())                               # 근거 있음: 근거 3개 중 최대 확률(기존 decide 와 동일)
+        if CON_ANY:                                             # 예전 방식(근거 3개 중 최대)으로 되돌리는 스위치
+            ic, bc = lead_idx(2), float(P[:, 2].max())
+        else:                                                   # 모순: 검색 1순위 근거에서만 인정(관련 없는 근거 하나가 판정을 뒤집는 것을 막는다)
+            ic, bc = 0, float(P[0, 2])
         label = decide_thresholds(be, bc, th, th)           # th 미만이면 판단 불가, 아니면 큰 쪽
         v = V[label]
         lead, conf = {"ent": (ie, be), "con": (ic, bc), "neu": (0, float(P[:, 1].max()))}[v]   # 판단 불가는 검색 1순위 근거를 대표로

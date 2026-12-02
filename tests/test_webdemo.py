@@ -215,6 +215,30 @@ def test_api_model_missing_gives_guidance():
         assert c.get("/").status_code == 200            # 화면은 모델 없이도 뜬다
 
 
+# ---------- 엔진: 모순은 검색 1순위 근거에서만 ----------
+class RowsScorer:
+    def __init__(self, rows):
+        self.rows = np.array(rows)
+
+    def proba_batch(self, premises, claim):
+        return self.rows[: len(premises)]
+
+
+def test_contradiction_only_from_top_evidence():
+    from webdemo.engine import Engine
+    claim = "개인의 건강 상태와 부작용, 경제적인 부담까지 종합적으로 고려해야 합니다."
+    # 1순위 근거는 근거 있음 0.84, 관련 없는 3순위 근거가 모순 0.98 -> 모순이 아니라 근거 있음
+    eng = Engine(scorer=RowsScorer([[0.84, 0.16, 0.003], [0.2, 0.79, 0.003], [0.016, 0.004, 0.98]]))
+    r = eng.verify_claim(claim)
+    assert r["v"] == "ent" and r["ev"][0]["n"] == eng.evidence_item(eng.retriever.search(claim, 3)[0][0])["n"]
+    # 1순위 근거가 모순이면 그대로 모순
+    eng = Engine(scorer=RowsScorer([[0.02, 0.05, 0.93], [0.3, 0.6, 0.1], [0.3, 0.6, 0.1]]))
+    assert eng.verify_claim(claim)["v"] == "con"
+    # 1순위가 판단 불가이고 3순위만 모순이어도 판단 불가
+    eng = Engine(scorer=RowsScorer([[0.1, 0.85, 0.05], [0.2, 0.7, 0.1], [0.01, 0.01, 0.98]]))
+    assert eng.verify_claim(claim)["v"] == "neu"
+
+
 # ---------- 엔진: 주장 12개 제한 ----------
 class FakeScorer:
     def proba_batch(self, premises, claim):
