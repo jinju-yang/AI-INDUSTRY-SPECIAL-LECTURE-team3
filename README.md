@@ -44,3 +44,48 @@ LLM 비교: `data/llm_inputs_v7.json`을 입력으로 `llm_run_light.py` 실행 
 ## 다음
 - 모순 라벨 확보 (재검토 후보 69개 확정 중), 판단 불가/모순 기준 보완
 - BERT + LLM 설명 결합 구조 결정
+
+---
+
+## 최종 추론·재학습 (feat/model-final)
+
+| 파일 | 역할 |
+|---|---|
+| `hybrid_eval.py` → `docs/hybrid_eval.md`, `data/hybrid_eval.csv` | BERT+LLM 결합 규칙 a~d 오프라인 평가 (CPU, 새 학습 없음) |
+| `threshold_eval.py` → `docs/threshold_eval.md`, `data/threshold_grid.csv`, 그래프 png | 근거있음/모순 임계값 격자 탐색 + 글 단위 중첩 평가 |
+| `train_final.py` | 라벨 파일 전체로 도메인 학습 → `models/final` (라벨 경로는 `--labels`) |
+| `verify_pipeline.py`, `verify_config.json` | `verify_post(text)` 추론, 임계값·결합 규칙은 config 프리셋에서 변경 |
+| `apply_review.py` | `docs/label_review_candidates.csv` 재검토 결과를 라벨에 반영 + 변경 로그 |
+| `run_all.py` | 반영된 라벨로 5시드 × GroupKFold(5) 도메인 학습, 평균±표준편차 |
+| `tests/` | CPU에서 도는 테스트 (`python tests/test_verify_post.py`, `python tests/test_review_and_run_all.py`) |
+
+### 사용 예
+```python
+from verify_pipeline import verify_post
+for r in verify_post("마운자로는 전문의약품이라 의사 처방이 있어야 해요. 임신 중에는 맞으면 안 된다."):
+    print(r["label"], r["confidence"], r["reason"], [e["id"] for e in r["evidence"]])
+# 호출 시점 덮어쓰기: verify_post(text, preset="default") / verify_post(text, th_ent=0.9, th_con=0.85, combine="none")
+```
+반환 항목: `claim, label, bert_label, llm_label, llm_status, confidence, probs, evidence(top-3: id/text/source/score/p_ent/p_neu/p_con), reason, settings`.
+`combine`이 `none`이 아니면 Azure OpenAI를 호출한다(환경변수 `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_KEY`, `AZURE_OPENAI_DEPLOYMENT`). 키가 없으면 결합 규칙을 건너뛰고 BERT 판정만 쓴다.
+기존 `app.py`는 수정하지 않았다(`data/corpus.json`, `sample_post.json`을 참조하는데 이 브랜치에는 `*_glp1.json`만 있음). 연결 시 `verify_post`를 부르면 된다.
+
+### 모델 가중치 재생성 (`models/`는 .gitignore)
+GPU가 필요하다. Colab에서 런타임을 T4 GPU로 두고:
+```
+!git clone -b feat/model-final https://github.com/jinju-yang/AI-INDUSTRY-SPECIAL-LECTURE-team3 && cd AI-INDUSTRY-SPECIAL-LECTURE-team3
+!pip -q install -r requirements.txt
+!python finetune_nli.py klue          # 1단계: KLUE-NLI -> out/klue_model (최초 1회)
+!python train_final.py                # 2단계: 전체 라벨 -> models/final
+```
+라벨이 바뀌면 `python train_final.py --labels <새 라벨 파일>` 만 다시 실행한다. 만든 `models/final`은 Drive 등에 따로 백업한다.
+(브랜치는 push 이후에만 clone 가능. 그 전에는 폴더를 Drive로 올려 사용)
+
+### 라벨 재검토 반영 → 재실험
+```
+python apply_review.py                      # data/team_claims_v7_reviewed.json, data/label_changes.csv 생성 (원본은 그대로)
+python run_all.py --dry-run                 # 학습 없이 점검 (CPU)
+python run_all.py                           # 5시드 Multi-seed, GPU 필요 -> data/run_all_results.csv, docs/run_all_results.md
+python train_final.py --labels data/team_claims_v7_reviewed.json   # 최종 모델 재학습
+```
+재검토 CSV의 `재검토 결과/메모` 칸은 `유지` 또는 `근거 있음`/`판단 불가`/`근거와 모순`으로 **시작**해야 반영된다(뒤에 사유를 적어도 됨). 근거있음/모순으로 바꾸는 행은 정답 근거 ID(`ev`)도 필요하다(없으면 로그에 경고, 학습에서 제외).
