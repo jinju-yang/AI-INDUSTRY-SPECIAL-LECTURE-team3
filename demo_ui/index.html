@@ -204,6 +204,14 @@ html[data-hc="1"] .btn{border:2px solid #000}
 html[data-hc="1"] .btn:disabled{border-color:#6b7280}
 html[data-hc="1"] .foot{border-top:2px solid #000}
 html[data-hc="1"] .sheet{border:2px solid #000}
+/* 낮은 휴대폰 화면: 첫 화면이 한 번에 보이도록 로고와 여백을 줄인다 */
+@media (max-width:480px) and (max-height:800px){
+  .hero-logo{height:16vh;margin-top:4px}
+  #s-intro .scroll{gap:8px}
+  .points{gap:6px;margin:6px 0 2px}
+  .fsb{min-height:52px}
+  .sw{min-height:42px}.sw small{display:none}
+}
 @media (prefers-reduced-motion:reduce){.sway,.pop .vm-wrap{animation:none}.sheet,.scrim,.acc>button svg:last-child,.sw i:after{transition:none}}
 </style>
 
@@ -482,7 +490,15 @@ $('#list').addEventListener('click',e=>{
 });
 $('#speak-all').addEventListener('click',()=>{ const parts=briefParts(); shownClaims().forEach((c,i)=>parts.push(...claimParts(c,i))); speak(parts,'all'); });
 
-applyPrefs(); refreshSpeak(); sync();
+/* ---------- 화면 맞춤: 창이 낮거나 좁아도 휴대폰 화면(390x844) 전체가 스크롤 없이 보이게 비율 그대로 축소 ---------- */
+function fitPhone(){
+  const ph=$('#phone');
+  if(window.innerWidth<=480){ ph.style.width=ph.style.height=ph.style.zoom=''; return; }   // 실제 휴대폰은 화면에 맞춰 늘고 준다
+  const k=Math.min(1,(window.innerHeight-32)/862,(window.innerWidth-32)/408);
+  ph.style.width='390px'; ph.style.height='844px'; ph.style.zoom=k<1?String(k):'';
+}
+window.addEventListener('resize',fitPhone);
+fitPhone(); applyPrefs(); refreshSpeak(); sync();
 </script>
 
 </body>
