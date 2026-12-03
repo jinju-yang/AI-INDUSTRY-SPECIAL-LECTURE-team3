@@ -129,19 +129,20 @@ html[data-hc="1"] .sw i{background:#6b7280}
 .speak[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
 .no-tts .speak,.no-tts .tts-only{display:none!important}
 .blocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.blk{display:block;width:100%;min-width:0;text-align:left;border-radius:18px;padding:11px 12px;border:2px solid transparent;cursor:pointer;transition:transform .12s}
+.blk{display:block;width:100%;min-width:0;text-align:center;border-radius:18px;padding:11px 3px;border:2px solid transparent;cursor:pointer;transition:transform .12s}
 .blk:not(:disabled):active{transform:scale(.97)}
 .blk.on{border-color:currentColor}
 .blk:disabled{opacity:.5;cursor:default}
-.blk small{display:flex;align-items:center;justify-content:space-between;gap:2px;font-size:calc(12px*var(--fs));white-space:nowrap}
-.blk strong{display:block;font-size:calc(24px*var(--fs));line-height:1.25;margin-top:4px;font-weight:700}
+.blk small{display:block;font-size:calc(12px*var(--fs));letter-spacing:-.04em;white-space:nowrap}
+.blk strong{display:flex;align-items:center;justify-content:center;gap:5px;font-size:calc(24px*var(--fs));line-height:1.25;margin-top:4px;font-weight:700}
 .blk.ent{background:var(--ent-soft);color:var(--ent)}
 .blk.neu{background:var(--neu-soft);color:var(--neu)}
 .blk.con{background:var(--con-soft);color:var(--con)}
 .claims{display:flex;flex-direction:column;gap:16px}
-.claim .top2{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.claim .top2{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .rside{display:flex;align-items:center;gap:8px}
-.verdict{display:flex;align-items:center;gap:8px;min-width:0}
+.verdict{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.vtxt{min-width:0}.vtxt .tagc{display:inline-block;margin-top:6px}
 .vm{display:block;height:64px;width:auto}
 .vm-wrap{flex:none;display:block;height:64px}
 .vm-ent{--c:var(--ent)}.vm-neu{--c:var(--neu)}.vm-con{--c:var(--con)}
@@ -181,9 +182,9 @@ html[data-hc="1"] .sw i{background:#6b7280}
 html[data-fs="2"] .chips.row,html[data-fs="3"] .chips.row{flex-wrap:wrap}
 html[data-fs="2"] .chips.row .chip,html[data-fs="3"] .chips.row .chip{white-space:normal;flex:1 1 100%}
 html[data-fs="2"] .blocks,html[data-fs="3"] .blocks{grid-template-columns:1fr}
-html[data-fs="2"] .blk,html[data-fs="3"] .blk{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html[data-fs="2"] .blk,html[data-fs="3"] .blk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;text-align:left}
 html[data-fs="2"] .blk strong,html[data-fs="3"] .blk strong{margin-top:0}
-html[data-fs="2"] .blk small,html[data-fs="3"] .blk small{white-space:normal;gap:8px;justify-content:flex-start}
+html[data-fs="2"] .blk small,html[data-fs="3"] .blk small{white-space:normal}
 
 /* 고대비 */
 html[data-hc="1"] .card,html[data-hc="1"] .claim{border:2px solid #000}
@@ -242,8 +243,8 @@ html[data-hc="1"] .sheet{border:2px solid #000}
       <h1 class="brand">주사탐정</h1>
       <ol class="points">
         <li><span class="n">1</span><span>후기 글이나 블로그 주소를 넣어요.</span></li>
-        <li><span class="n">2</span><span>식약처·관세청 등 공식 근거와 비교해요.</span></li>
-        <li><span class="n">3</span><span><b>근거 있음 · 판단 불가 · 근거와 모순</b>으로 알려드려요.</span></li>
+        <li><span class="n">2</span><span>식약처·관세청 등 공식 자료와 비교해요.</span></li>
+        <li><span class="n">3</span><span><b>자료와 같아요 · 확인 안 돼요 · 자료와 달라요</b>로 알려드려요.</span></li>
       </ol>
       <section class="card settings" aria-label="보기 설정">
         <div id="set-intro"></div>
@@ -281,7 +282,7 @@ html[data-hc="1"] .sheet{border:2px solid #000}
     <div class="load">
       <img class="sway" src="img/logo.png" alt="" height="124">
       <h2>주사 탐정이 수사 중이에요</h2>
-      <p>주장을 골라 공식 근거와 대조하고 있어요.</p>
+      <p>주장을 골라 공식 자료와 비교하고 있어요.</p>
     </div>
   </section>
 
@@ -309,8 +310,8 @@ html[data-hc="1"] .sheet{border:2px solid #000}
 const DEMO=false;
 const POSTS=[];
 const SAMPLES=[];
-const LAB={ent:'근거 있음',neu:'판단 불가',con:'근거와 모순'};
-const CAP={ent:'공식 근거와 일치해요',neu:'근거만으로는 알 수 없어요',con:'공식 근거와 어긋나요'};
+const LAB={ent:'자료와 같아요',neu:'확인 안 돼요',con:'자료와 달라요'};
+const CAP={ent:'공식 자료에 같은 내용이 있어요',neu:'공식 자료만으로는 알 수 없어요',con:'공식 자료와 내용이 달라요. 직접 확인해 보세요'};
 const IMG={ent:'img/logo.png',neu:'img/logo-neu.png',con:'img/logo-con.png'};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -380,12 +381,12 @@ function speak(parts,key){
 }
 function counts(){ const c={ent:0,neu:0,con:0}; cur.claims.forEach(x=>c[x.v]++); return c; }
 function headText(cnt,n){
-  if(cnt.con) return `총 ${n}건의 주장 중 ${cnt.con}건이 공식 근거와 모순돼요.`;
-  if(cnt.neu) return `총 ${n}건의 주장 중 ${cnt.neu}건은 근거만으로 확인되지 않아요.`;
-  return `총 ${n}건의 주장이 모두 공식 근거와 일치해요.`;
+  if(cnt.con) return `총 ${n}건의 주장 중 ${cnt.con}건이 공식 자료와 달라요.`;
+  if(cnt.neu) return `총 ${n}건의 주장 중 ${cnt.neu}건은 공식 자료로 확인이 안 돼요.`;
+  return `총 ${n}건의 주장이 모두 공식 자료와 같아요.`;
 }
-function briefParts(){ const c=counts(), n=cur.claims.length; return [headText(c,n), `근거 있음 ${c.ent}건, 판단 불가 ${c.neu}건, 근거와 모순 ${c.con}건입니다.`]; }
-function claimParts(c,i){ return [`${i+1}번째 주장. ${LAB[c.v]}입니다.`, `주장 내용. ${c.text}`, `이유. ${plain(c.why)}`]; }
+function briefParts(){ const c=counts(), n=cur.claims.length; return [headText(c,n), `자료와 같은 주장 ${c.ent}건, 확인이 안 되는 주장 ${c.neu}건, 자료와 다른 주장 ${c.con}건입니다.`]; }
+function claimParts(c,i){ return [`${i+1}번째 주장. ${LAB[c.v]}.`, `주장 내용. ${c.text}`, `이유. ${plain(c.why)}`]; }
 function shownClaims(){ const rank={con:0,neu:1,ent:2}; return [...cur.claims].filter(c=>filter==='all'||c.v===filter).sort((a,b)=>rank[a.v]-rank[b.v]); }
 
 /* ---------- 화면 전환 ---------- */
@@ -453,15 +454,15 @@ $('#go').addEventListener('click',async()=>{
 const CATS=[[/관세|반입|통관|직구|세관|특송|우편|휴대|해외/,'통관·법규'],[/부작용|구토|설사|췌장|메스꺼|변비|이상\s?반응|이상사례/,'부작용'],[/보관|냉장|°C|℃|개봉|유효/,'보관·사용'],[/용량|mg|증량|투여|복용|주\s?1회|시작/,'용법·용량'],[/처방|전문의약품|의사|약국|BMI|체질량|청소년|임신|수유|허가|대상|체중/,'처방·대상']];
 function cat(c){const t=c.text+' '+(c.ev[0]?c.ev[0].s+' '+c.ev[0].t:''); const m=CATS.find(x=>x[0].test(t)); return m?m[1]:'';}
 function headline(cnt,n){
-  if(cnt.con) return `총 ${n}건의 주장 중 <span class="r">${cnt.con}건</span>이<br>공식 근거와 모순돼요!`;
-  if(cnt.neu) return `총 ${n}건의 주장 중 <span class="a">${cnt.neu}건</span>은<br>근거만으로 확인되지 않아요.`;
-  return `총 ${n}건의 주장이 모두<br><span class="g">공식 근거와 일치</span>해요.`;
+  if(cnt.con) return `총 ${n}건의 주장 중 <span class="r">${cnt.con}건</span>이<br>공식 자료와 달라요!`;
+  if(cnt.neu) return `총 ${n}건의 주장 중 <span class="a">${cnt.neu}건</span>은<br>공식 자료로 확인이 안 돼요.`;
+  return `총 ${n}건의 주장이 모두<br><span class="g">공식 자료와 같아요</span>.`;
 }
 function mascot(v,i){ return `<span class="vm-wrap vm-${v}" style="--i:${i}"><img class="vm" src="${IMG[v]}" alt="${LAB[v]}"></span>`; }
 function renderRes(){
   const cs=cur.claims, cnt=counts();
   $('#r-head').innerHTML=headline(cnt,cs.length);
-  $('#tiles').innerHTML=['ent','neu','con'].map(k=>`<button class="blk ${k}${filter===k?' on':''}" data-f="${k}" aria-pressed="${filter===k}" ${cnt[k]?'':'disabled'}><small><span>${LAB[k]}</span>${ic(k,15)}</small><strong>${cnt[k]}건</strong></button>`).join('');
+  $('#tiles').innerHTML=['ent','neu','con'].map(k=>`<button class="blk ${k}${filter===k?' on':''}" data-f="${k}" aria-pressed="${filter===k}" ${cnt[k]?'':'disabled'}><small>${LAB[k]}</small><strong>${ic(k,16)}${cnt[k]}건</strong></button>`).join('');
   const shown=shownClaims();
   $('#list').className='claims'+(popNext?' pop':'');
   $('#list').innerHTML=shown.length?shown.map((c,i)=>card(c,i)).join(''):'<p class="empty">해당하는 주장이 없어요.</p>';
@@ -472,8 +473,8 @@ function card(c,i){
   const open=c.v==='con', k=cat(c);
   const conf=DEMO?'데모 문구':`확신도 ${Math.round(c.conf*100)}%`;
   return `<article class="card claim">
-    <div class="top2"><div class="verdict">${mascot(c.v,i)}<div class="vtxt"><b>${LAB[c.v]}</b><small>${CAP[c.v]}</small></div></div>
-      <div class="rside">${k?`<span class="tagc">${esc(k)}</span>`:''}<button class="speak ic" data-speak="${esc(c.id)}" aria-pressed="false" aria-label="이 주장 소리로 듣기"><span class="ico">${ic('speak',20)}</span></button></div></div>
+    <div class="top2"><div class="verdict">${mascot(c.v,i)}<div class="vtxt"><b>${LAB[c.v]}</b><small>${CAP[c.v]}</small>${k?`<span class="tagc">${esc(k)}</span>`:''}</div></div>
+      <div class="rside"><button class="speak ic" data-speak="${esc(c.id)}" aria-pressed="false" aria-label="이 주장 소리로 듣기"><span class="ico">${ic('speak',20)}</span></button></div></div>
     <div class="quote"><small>원문 주장</small><p><span class="mark">“${esc(c.text)}”</span></p></div>
     <div class="opinion"><small class="l"><span>주사 탐정 소견</span><span>${conf}</span></small><p>${esc(c.why)}</p></div>
     <hr class="divider">
