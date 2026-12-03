@@ -1,10 +1,11 @@
 """판정 엔진: 주장 선택(규칙) -> 근거 검색 top-3(BM25 + 글자 n-gram) -> BERT 판정(근거마다 softmax) -> 임계값 규칙.
-기존 코드 재사용: factcheck.split_sentences/extract_claims/Retriever, domain_train.Scorer, verify_pipeline.decide_thresholds.
+기존 코드 재사용: factcheck.extract_claims(webdemo.split 에서 줄 덩어리마다 적용)/Retriever, domain_train.Scorer, verify_pipeline.decide_thresholds.
 LLM 은 쓰지 않는다. 해설은 webdemo.why 의 규칙 템플릿."""
 import json, os, re
-from factcheck import Retriever, extract_claims, split_sentences
+from factcheck import Retriever
 from domain_train import Scorer
 from verify_pipeline import decide_thresholds
+from webdemo.split import extract_claims_by_line
 from webdemo.why import make_why, short_source
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,7 +63,7 @@ class Engine:
 
     def verify_text(self, text, threshold=None, max_claims=MAX_CLAIMS):
         text = normalize_text(text)
-        claims = extract_claims(text)
+        claims = extract_claims_by_line(text)             # 줄바꿈도 문장 경계로 본다(webdemo/split.py)
         seen, uniq = set(), []
         for c in claims:                                   # 같은 문장 중복 제거, 문서 순서 유지
             if c.rstrip().endswith(("?", "？")):            # 질문·소제목('…무엇이 다를까?')은 사실 주장이 아니라 제외

@@ -215,6 +215,51 @@ def test_api_model_missing_gives_guidance():
         assert c.get("/").status_code == 200            # 화면은 모델 없이도 뜬다
 
 
+# ---------- 줄바꿈 문장 나누기 ----------
+def test_split_lines_separates_items():
+    from webdemo.split import extract_claims_by_line
+    got = extract_claims_by_line("체중 기준: 60kg 이상\n냉장 보관이 어려운 경우 30℃ 이하에서 21일 이내 사용할 수 있어요")
+    assert got == ["체중 기준: 60kg 이상", "냉장 보관이 어려운 경우 30℃ 이하에서 21일 이내 사용할 수 있어요"]
+
+
+@pytest.mark.parametrize("text", [
+    "일반적인 성인 시작 용량은\n2.5mg을 주 1회 사용해요.",                 # 조사로 끝남
+    "식욕을 줄이고 체중 감량에 도움을 주는\n약이라 부작용도 확인해야 해요.",     # 관형형
+    "체중이 60kg을 넘고\n전문의 상담을 받은 청소년만 처방돼요.",                 # 연결어미
+    "처방 적합성, 비용, 추적 진료를\n함께 확인해야 해요.",                       # 목적격 조사
+    "임신 중에는 의사의 안내에 따를 수\n있도록 미리 알려야 해요.",               # 의존명사 '수'
+])
+def test_split_lines_joins_wrapped_sentence(text):
+    from webdemo.split import extract_claims_by_line
+    got = extract_claims_by_line(text)
+    assert got == [text.replace("\n", " ")]
+
+
+@pytest.mark.parametrize("text", [          # 실제 블로그: 화면 폭에 맞춰 명사에서도 줄을 바꾼 문장은 하나로 이어야 한다
+    "오심·구토·설사로 인한\n탈수는 심하면 급성 신장\n손상을 유발할 수 있어\n고령자에서 특히 고려됩니다.",
+    "허가사항에는 만 18세 미만\n소아 환자에서 안전성과\n유효성이 확립되지\n않았다고 적혀 있습니다.",
+    "임신을 계획하는 경우\n약물의 체내 잔류기간을 고려해 사전 중단 및 피임 기간\n(제품에 따라 중단 후 최소 1~2개월)을 준수해야 합니다.",
+])
+def test_split_lines_keeps_hard_wrapped_paragraph(text):
+    from webdemo.split import extract_claims_by_line
+    assert extract_claims_by_line(text) == [text.replace("\n", " ")]
+
+
+def test_split_lines_bullets_blank_lines_and_headings():
+    from webdemo.split import extract_claims_by_line, split_blocks
+    text = "마운자로 부작용\n· 구토와 설사가 흔한 부작용이에요\n· 저혈당 위험이 있어요\n\n보관 방법\n2~8℃ 냉장 보관이 원칙이에요"
+    got = extract_claims_by_line(text)
+    assert got == ["· 구토와 설사가 흔한 부작용이에요", "· 저혈당 위험이 있어요", "2~8℃ 냉장 보관이 원칙이에요"]   # 소제목은 제외
+    assert split_blocks("가격은 병원마다 달라요\n\n주 1회 맞아요") == ["가격은 병원마다 달라요", "주 1회 맞아요"]
+
+
+def test_engine_splits_newline_claims():
+    from webdemo.engine import Engine
+    eng = Engine(scorer=FakeScorer())
+    _, claims, _ = eng.verify_text("체중 기준: 60kg 이상\n냉장 보관은 2~8℃가 원칙이에요.")
+    assert [c["text"] for c in claims] == ["체중 기준: 60kg 이상", "냉장 보관은 2~8℃가 원칙이에요."]
+
+
 # ---------- 엔진: 모순은 검색 1순위 근거에서만 ----------
 class RowsScorer:
     def __init__(self, rows):
