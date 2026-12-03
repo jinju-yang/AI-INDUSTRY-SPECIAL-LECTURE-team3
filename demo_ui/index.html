@@ -51,8 +51,8 @@ svg{display:block}
 .logo{display:block;width:auto;height:44px;flex:none}
 .wordmark{font-family:var(--mark-font);font-weight:700;font-size:calc(19px*var(--fs));letter-spacing:-.045em;color:#2f4058}
 html[data-hc="1"] .wordmark{color:#000}
-.aa{margin-left:auto;flex:none;display:flex;align-items:baseline;justify-content:center;gap:1px;min-width:52px;height:40px;padding:0 12px;border-radius:99px;background:var(--soft);color:var(--ink);font-weight:700}
-.aa span{font-size:calc(12px*var(--fs))}.aa b{font-size:calc(18px*var(--fs))}
+.aa{margin-left:auto;flex:none;display:flex;align-items:center;justify-content:center;gap:1px;line-height:1;min-width:52px;height:40px;padding:0 12px;border-radius:99px;background:var(--soft);color:var(--ink);font-weight:700}
+.aa span{font-size:calc(12px*var(--fs));position:relative;top:2px}.aa b{font-size:calc(18px*var(--fs))}
 .screen{flex:1;min-height:0;display:none;flex-direction:column}
 .screen.on{display:flex}
 .scroll{flex:1;min-height:0;overflow:auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:16px}
@@ -264,10 +264,8 @@ html[data-hc="1"] .sheet{border:2px solid #000}
           <button class="chip" id="m-url" role="tab" aria-selected="false">블로그 URL 입력</button>
         </div>
         <div id="p-text" class="card" style="padding:0;gap:14px;border-radius:0;background:none;border:0">
-          <div class="label-row"><span class="label">빠른 테스트용 샘플 글</span><button class="ulink" id="clear">지우기</button></div>
-          <div class="chips scrollx" id="samples"></div>
           <div class="box"><textarea id="ta" aria-label="블로그 본문" placeholder="후기 글을 붙여넣어 주세요."></textarea></div>
-          <div class="helper"><span>문장 단위로 주장 추출 후 공식 DB 대조</span><span><span id="cnt">0</span>자</span></div>
+          <div class="helper" style="align-items:center"><button class="ulink" id="clear">지우기</button><span><span id="cnt">0</span>자</span></div>
         </div>
         <div id="p-url" hidden>
           <div class="box single"><input id="url" type="url" inputmode="url" autocomplete="off" aria-label="블로그 URL" placeholder="https://blog.naver.com/..."></div>
@@ -310,7 +308,7 @@ html[data-hc="1"] .sheet{border:2px solid #000}
 <script>
 const DEMO=false;
 const POSTS=[];
-const SAMPLES=[{"id": "A", "tag": "용법·보관", "text": "일반적인 성인 시작 용량은 2.5mg을 주 1회, 4주간 사용하는 방식이에요. 비만치료제는 의사 처방 아래 적절히 써도 설사, 구토, 급성 췌장염 같은 부작용 가능성이 있습니다. 냉장 보관이 어려운 경우 30℃ 이하에서 21일 이내 사용 가능한 조건이 안내되어 있습니다."}, {"id": "B", "tag": "해외 반입", "text": "2026년 11월 12일부터 해외에서 정상적으로 처방·구매한 자가 치료용 의약품은 6병까지 반입할 수 있고, 6병을 넘으면 3개월 복용량까지 허용됩니다. 해외에서 처방받았다고 해서 국내 반입이 무조건 허용되는 것은 아닙니다. 식약처와 관세청은 2026년 11월 12일 보도설명자료에서 3개월분을 반입한 사람이 단기간에 또 반입하는 것은 허용 취지에 맞지 않는다고 밝혔어요. 해외에서 개인이 직접 구매해 들여온 의약품은 국내 의약품 부작용 피해구제 제도의 보호를 전혀 받을 수 없습니다."}, {"id": "C", "tag": "청소년 처방", "text": "허가사항은 처음 체질량지수(BMI)가 성인의 30에 해당하는 비만이면서 체중이 60kg을 넘는 청소년을 대상으로 적고 있습니다. 체중 기준: 60kg 이상"}];
+const SAMPLES=[];
 const LAB={ent:'근거 있음',neu:'판단 불가',con:'근거와 모순'};
 const CAP={ent:'공식 근거와 일치해요',neu:'근거만으로는 알 수 없어요',con:'공식 근거와 어긋나요'};
 const IMG={ent:'img/logo.png',neu:'img/logo-neu.png',con:'img/logo-con.png'};
@@ -404,7 +402,7 @@ function clearErr(){$('#miss').hidden=true; $('#miss-t').textContent='';}
 function showErr(m){$('#miss-t').textContent=m; $('#miss').hidden=false;}
 
 /* ---------- 입력 ---------- */
-$('#samples').innerHTML=SAMPLES.map((p,i)=>`<button class="chip" data-id="${p.id}">샘플 ${i+1}: ${esc(p.tag)}</button>`).join('');
+if($('#samples')) $('#samples').innerHTML=SAMPLES.map((p,i)=>`<button class="chip" data-id="${p.id}">샘플 ${i+1}: ${esc(p.tag)}</button>`).join('');   /* 샘플 칩은 데모(아티팩트)에만 있다 */
 const value=()=>(mode==='url'?$('#url').value:$('#ta').value).trim();
 const valid=()=>mode==='url'?/^https?:\/\/\S+$/i.test(value()):value().length>=10;
 function sync(){ $('#cnt').textContent=$('#ta').value.length; $('#go').disabled=busy||!valid(); }
@@ -415,7 +413,7 @@ function setMode(m){
   $('#p-text').hidden=m!=='text'; $('#p-url').hidden=m!=='url'; sync();
 }
 $('#m-text').onclick=()=>setMode('text'); $('#m-url').onclick=()=>setMode('url');
-$('#samples').addEventListener('click',e=>{const b=e.target.closest('.chip'); if(!b)return;
+$('#samples')?.addEventListener('click',e=>{const b=e.target.closest('.chip'); if(!b)return;
   const i=SAMPLES.findIndex(x=>x.id===b.dataset.id); $$('#samples .chip').forEach(x=>x.classList.toggle('on',x===b));
   $('#ta').value=SAMPLES[i].text; curSample=i+1; clearErr(); sync();});
 $('#clear').onclick=()=>{$('#ta').value=''; curSample=null; $$('#samples .chip').forEach(x=>x.classList.remove('on')); clearErr(); sync(); $('#ta').focus();};
