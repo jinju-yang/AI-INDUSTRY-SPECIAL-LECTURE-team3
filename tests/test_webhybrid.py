@@ -54,6 +54,15 @@ def test_missing_env_names_variables_and_calls_nothing(monkeypatch):
     assert all(k in str(e.value) for k in H.ENV)
 
 
+def test_launcher_rejects_bad_values_without_echoing_them():
+    from webdemo import run_hybrid
+    answers = iter(["SECRETKEY123", "https://a.example", "SECRETKEY123", "https://b.example", "SECRETKEY456"])
+    env, printed = {}, []
+    run_hybrid.collect(env, hidden=lambda _: next(answers), shown=lambda _: "dep", out=printed.append)
+    assert set(env) == set(H.ENV) and env["AZURE_NLI_ENDPOINT"] == "https://a.example"
+    assert not any("SECRETKEY" in line for line in printed)
+
+
 def test_nli_only_result(fake):
     r = fake["engine"].verify_claim(SIMPLE)
     assert (r["v"], r["by"], r["conf"], len(r["ev"])) == ("neu", "1차 모델", None, 3)
