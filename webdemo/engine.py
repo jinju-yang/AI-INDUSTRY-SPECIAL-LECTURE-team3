@@ -1,27 +1,23 @@
 """판정 엔진: 주장 선택(규칙) -> 근거 검색 top-3(BM25 + 글자 n-gram) -> BERT 판정(근거마다 softmax) -> 임계값 규칙.
-기존 코드 재사용: factcheck.extract_claims(webdemo.split 에서 줄 덩어리마다 적용)/Retriever, domain_train.Scorer, verify_pipeline.decide_thresholds.
+기존 코드 재사용: factcheck.extract_claims(webdemo.claims -> split)/Retriever, domain_train.Scorer, verify_pipeline.decide_thresholds.
 LLM 은 쓰지 않는다. 해설은 webdemo.why 의 규칙 템플릿."""
 import json, os, re
 from factcheck import Retriever
 from domain_train import Scorer
 from verify_pipeline import decide_thresholds
-from webdemo.split import extract_claims_by_line
+from webdemo.claims import MAX_CLAIMS, candidate_claims, normalize_text
 from webdemo.why import make_why, short_source
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MAX_CLAIMS = 12
 # 모순 판정에 쓸 근거. 기본: 검색 1순위 근거만. OOF 3시드 평가(docs/agg_eval.md)에서 가짜 모순 13.3 -> 5.0건, 모순 정밀도 0.29 -> 0.42.
 # DEMO_CON_ANY=1 이면 예전처럼 근거 3개 중 최대 확률을 쓴다.
 CON_ANY = os.environ.get("DEMO_CON_ANY", "0") == "1"
 V = {"근거 있음": "ent", "판단 불가": "neu", "근거와 모순": "con"}
 
 
-def normalize_text(text):
-    """공백을 정리해 문장이 원문의 부분 문자열로 남게 한다(화면의 '원문에서 보기'용)."""
-    return re.sub(r"[ \t ]+", " ", re.sub(r"\r\n?", "\n", text or "")).strip()
-
-
 class Engine:
+    name = "bert"
+
     def __init__(self, model_dir=None, corpus_path=None, threshold=None, scorer=None, retriever=None):
         self.model_dir = model_dir or os.environ.get("DEMO_MODEL_DIR") or os.path.join(ROOT, "models", "final_model")
         self.corpus_path = corpus_path or os.path.join(ROOT, "data", "corpus_team.json")
@@ -63,14 +59,7 @@ class Engine:
 
     def verify_text(self, text, threshold=None, max_claims=MAX_CLAIMS):
         text = normalize_text(text)
-        claims = extract_claims_by_line(text)             # 줄바꿈도 문장 경계로 본다(webdemo/split.py)
-        seen, uniq = set(), []
-        for c in claims:                                   # 같은 문장 중복 제거, 문서 순서 유지
-            if c.rstrip().endswith(("?", "？")):            # 질문·소제목('…무엇이 다를까?')은 사실 주장이 아니라 제외
-                continue
-            if c not in seen:
-                seen.add(c)
-                uniq.append(c)
+        uniq = candidate_claims(text)
         out = []
         for n, c in enumerate(uniq[:max_claims], 1):
             r = self.verify_claim(c, threshold)

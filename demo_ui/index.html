@@ -149,6 +149,10 @@ html[data-hc="1"] .sw i{background:#6b7280}
 .vtxt b{display:block;font-size:calc(17px*var(--fs));font-weight:700;letter-spacing:-.02em;line-height:1.3}
 .vtxt small{display:block;font-size:calc(12.5px*var(--fs));color:var(--muted);line-height:1.4;margin-top:1px}
 .vm-ent~.vtxt b{color:var(--ent)}.vm-neu~.vtxt b{color:var(--neu)}.vm-con~.vtxt b{color:var(--con)}
+/* 판정 유보·중지: 세 판정과 헷갈리지 않게 회색 */
+.vm-hold .vm,.vm-stop .vm{filter:grayscale(1);opacity:.65}.vm-hold~.vtxt b,.vm-stop~.vtxt b{color:var(--muted)}
+.note{border-radius:18px;padding:12px 14px;font-size:calc(13.5px*var(--fs));line-height:1.55;background:var(--soft);color:var(--ink)}
+html[data-hc="1"] .note{border:2px solid #000;background:#fff}
 .pop .vm-wrap{animation:hop .5s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:calc(var(--i,0) * 110ms);transform-origin:50% 70%}
 @keyframes hop{0%{opacity:0;transform:scale(.45) translateY(8px)}60%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
 .tagc{font-size:calc(12.5px*var(--fs));color:var(--muted);background:var(--soft);border-radius:99px;padding:4px 11px;white-space:nowrap}
@@ -274,6 +278,7 @@ html[data-hc="1"] .sheet{border:2px solid #000}
         <div id="miss" class="banner" role="alert" hidden><svg width="18" height="18" aria-hidden="true"><use href="#i-warn"/></svg><span id="miss-t"></span></div>
         <button class="btn" id="go" disabled>주사 탐정에게 검증 맡기기</button>
       </section>
+      <p class="note" id="ext-note" hidden>입력한 글에서 뽑은 문장은 판정을 위해 Microsoft Azure로 전송돼요. 이름·연락처 같은 개인정보는 넣지 마세요.</p>
     </div>
   </section>
 
@@ -294,6 +299,7 @@ html[data-hc="1"] .sheet{border:2px solid #000}
         <div class="label-row"><span class="label">종합 브리핑</span><button class="speak" id="speak-all" aria-pressed="false"><span class="ico"></span><span class="sp-t">듣기</span></button></div>
         <h2 id="r-head"></h2>
         <div class="blocks" id="tiles"></div>
+        <p class="note" id="r-note" hidden></p>
       </section>
       <div class="claims" id="list"></div>
     </div>
@@ -310,9 +316,9 @@ html[data-hc="1"] .sheet{border:2px solid #000}
 const DEMO=false;
 const POSTS=[];
 const SAMPLES=[];
-const LAB={ent:'믿어도 돼요',neu:'확인되지 않아요',con:'믿으면 안 돼요'};
-const CAP={ent:'공식 자료에 같은 내용이 있어요',neu:'공식 자료만으로는 알 수 없어요',con:'공식 자료와 내용이 달라요. 직접 확인해 보세요'};
-const IMG={ent:'img/logo.png',neu:'img/logo-neu.png',con:'img/logo-con.png'};
+const LAB={ent:'믿어도 돼요',neu:'확인되지 않아요',con:'믿으면 안 돼요',hold:'판정을 미뤘어요',stop:'판정이 중지됐어요'};
+const CAP={ent:'공식 자료에 같은 내용이 있어요',neu:'공식 자료만으로는 알 수 없어요',con:'공식 자료와 내용이 달라요. 직접 확인해 보세요',hold:'이번에는 결과를 내지 않았어요',stop:'안전 점검 때문에 자동 판정을 멈췄어요'};
+const IMG={ent:'img/logo.png',neu:'img/logo-neu.png',con:'img/logo-con.png',hold:'img/logo-neu.png',stop:'img/logo-neu.png'};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>s.replace(/\s+/g,' ').trim();
@@ -379,15 +385,18 @@ function speak(parts,key){
     speechSynthesis.speak(u);
   });
 }
-function counts(){ const c={ent:0,neu:0,con:0}; cur.claims.forEach(x=>c[x.v]++); return c; }
+function counts(){ const c={ent:0,neu:0,con:0,hold:0,stop:0}; cur.claims.forEach(x=>c[x.v]++); return c; }
+function noteText(c){ const t=[]; if(c.hold) t.push(`${c.hold}건은 오류가 있어 판정을 미뤘어요.`); if(c.stop) t.push(`${c.stop}건은 안전장치가 자동 판정을 멈춰 확인하지 않았어요.`); return t.join(' '); }
 function headText(cnt,n){
   if(cnt.con) return `총 ${n}건의 주장 중 ${cnt.con}건이 공식 자료와 달라요.`;
   if(cnt.neu) return `총 ${n}건의 주장 중 ${cnt.neu}건은 공식 자료로 확인되지 않아요.`;
-  return `총 ${n}건의 주장이 모두 공식 자료와 같아요.`;
+  if(cnt.ent===n) return `총 ${n}건의 주장이 모두 공식 자료와 같아요.`;
+  if(cnt.stop) return '자동 판정이 일시 중단됐어요.';
+  return `총 ${n}건 중 일부는 판정을 미뤘어요.`;
 }
-function briefParts(){ const c=counts(), n=cur.claims.length; return [headText(c,n), `믿어도 되는 주장 ${c.ent}건, 확인되지 않는 주장 ${c.neu}건, 믿으면 안 되는 주장 ${c.con}건입니다.`]; }
+function briefParts(){ const c=counts(), n=cur.claims.length; return [headText(c,n), `믿어도 되는 주장 ${c.ent}건, 확인되지 않는 주장 ${c.neu}건, 믿으면 안 되는 주장 ${c.con}건입니다.`, noteText(c)].filter(Boolean); }
 function claimParts(c,i){ return [`${i+1}번째 주장. ${LAB[c.v]}.`, `주장 내용. ${c.text}`, `이유. ${plain(c.why)}`]; }
-function shownClaims(){ const rank={con:0,neu:1,ent:2}; return [...cur.claims].filter(c=>filter==='all'||c.v===filter).sort((a,b)=>rank[a.v]-rank[b.v]); }
+function shownClaims(){ const rank={con:0,neu:1,ent:2,hold:3,stop:4}; return [...cur.claims].filter(c=>filter==='all'||c.v===filter).sort((a,b)=>rank[a.v]-rank[b.v]); }
 
 /* ---------- 화면 전환 ---------- */
 function show(id){
@@ -456,12 +465,15 @@ function cat(c){const t=c.text+' '+(c.ev[0]?c.ev[0].s+' '+c.ev[0].t:''); const m
 function headline(cnt,n){
   if(cnt.con) return `총 ${n}건의 주장 중 <span class="r">${cnt.con}건</span>이<br>공식 자료와 달라요!`;
   if(cnt.neu) return `총 ${n}건의 주장 중 <span class="a">${cnt.neu}건</span>은<br>공식 자료로 확인되지 않아요.`;
-  return `총 ${n}건의 주장이 모두<br><span class="g">공식 자료와 같아요</span>.`;
+  if(cnt.ent===n) return `총 ${n}건의 주장이 모두<br><span class="g">공식 자료와 같아요</span>.`;
+  if(cnt.stop) return '자동 판정이<br>일시 중단됐어요.';
+  return `총 ${n}건 중 일부는<br>판정을 미뤘어요.`;
 }
 function mascot(v,i){ return `<span class="vm-wrap vm-${v}" style="--i:${i}"><img class="vm" src="${IMG[v]}" alt="${LAB[v]}"></span>`; }
 function renderRes(){
   const cs=cur.claims, cnt=counts();
   $('#r-head').innerHTML=headline(cnt,cs.length);
+  $('#r-note').textContent=noteText(cnt); $('#r-note').hidden=!noteText(cnt);
   $('#tiles').innerHTML=['ent','neu','con'].map(k=>`<button class="blk ${k}${filter===k?' on':''}" data-f="${k}" aria-pressed="${filter===k}" ${cnt[k]?'':'disabled'}><small>${LAB[k]}</small><strong>${ic(k,16)}${cnt[k]}건</strong></button>`).join('');
   const shown=shownClaims();
   $('#list').className='claims'+(popNext?' pop':'');
@@ -471,14 +483,14 @@ function renderRes(){
 function card(c,i){
   const ev=c.ev.map((e,k)=>`<div class="ev">${k===0?`<span class="tg">${c.v==='neu'?'가장 가까운 근거 (충분하지 않음)':'판정에 쓴 근거'}</span>`:''}<b>${esc(e.n)} · ${esc(e.s.replace(/\s+/g,' '))}</b><p>${esc(e.t)}</p></div>`).join('');
   const open=c.v==='con', k=cat(c);
-  const conf=DEMO?'데모 문구':`확신도 ${Math.round(c.conf*100)}%`;
+  const conf=DEMO?'데모 문구':c.by?`판정: ${esc(c.by)}`:`확신도 ${Math.round(c.conf*100)}%`;
   return `<article class="card claim">
     <div class="top2"><div class="verdict">${mascot(c.v,i)}<div class="vtxt"><b>${LAB[c.v]}</b><small>${CAP[c.v]}</small>${k?`<span class="tagc">${esc(k)}</span>`:''}</div></div>
       <div class="rside"><button class="speak ic" data-speak="${esc(c.id)}" aria-pressed="false" aria-label="이 주장 소리로 듣기"><span class="ico">${ic('speak',20)}</span></button></div></div>
     <div class="quote"><small>원문 주장</small><p><span class="mark">“${esc(c.text)}”</span></p></div>
     <div class="opinion"><small class="l"><span>주사 탐정 소견</span><span>${conf}</span></small><p>${esc(c.why)}</p></div>
-    <hr class="divider">
-    <div class="acc"><button aria-expanded="${open}" data-acc><span>공식 근거 출처</span>${ic('chev',18)}</button><div ${open?'':'hidden'}>${ev}</div></div>
+    ${c.ev.length?`<hr class="divider">
+    <div class="acc"><button aria-expanded="${open}" data-acc><span>공식 근거 출처</span>${ic('chev',18)}</button><div ${open?'':'hidden'}>${ev}</div></div>`:''}
   </article>`;
 }
 $('#tiles').addEventListener('click',e=>{const b=e.target.closest('[data-f]'); if(!b||b.disabled)return; filter=filter===b.dataset.f?'all':b.dataset.f; stopSpeak(); renderRes();});   /* 같은 박스를 다시 누르면 전체 */
@@ -497,6 +509,8 @@ function fitPhone(){
   ph.style.width='390px'; ph.style.height='844px'; ph.style.zoom=k<1?String(k):'';
 }
 window.addEventListener('resize',fitPhone);
+/* 외부 전송 안내: Azure 를 쓰는 엔진일 때만 */
+if(!DEMO) fetch('/api/health').then(r=>r.json()).then(d=>{ $('#ext-note').hidden=d.engine!=='hybrid'; }).catch(()=>{});
 fitPhone(); applyPrefs(); refreshSpeak(); sync();
 </script>
 
