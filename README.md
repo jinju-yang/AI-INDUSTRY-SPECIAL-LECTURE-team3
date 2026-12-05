@@ -120,3 +120,33 @@ http/https, 80/443 포트만. 호스트가 가리키는 모든 IP가 공인 주�
 
 ### 한계 (화면에도 안내)
 탐색적 수준이며 정확도는 약 65~70%로 오판이 있을 수 있다(333개 라벨, 일반화 추정은 OOF). 근거 코퍼스가 GLP-1 문서 58개뿐이라 다른 주제의 글은 대부분 판단 불가다. 규칙 기반 주장 선택이 정답 주장의 약 16%를 놓친다.
+
+## Hybrid C 연동 (feat/web-hybrid)
+
+`final_model/` 은 feat/model-develop 의 7d33164 를 고치지 않고 가져온 것이다. 웹은 `FactCheckService.verify()` 로만 부른다.
+
+| 모드 | 판정 | 필요한 것 |
+|---|---|---|
+| `DEMO_ENGINE=bert` (기본) | 내 컴퓨터의 BERT. 외부 전송 없음 | `models/final_model` |
+| `DEMO_ENGINE=hybrid` | Azure ML NLI + GPT-4.1-mini 선택 재검토 + Safety Controller. 뽑은 문장이 Azure 로 전송됨 | 환경변수 `AZURE_NLI_ENDPOINT`, `AZURE_NLI_KEY`, `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_KEY`, `AZURE_OPENAI_DEPLOYMENT` |
+
+- 키는 환경변수로만 넣는다(`.env` 자동 로딩 없음). 하나라도 없으면 Azure 를 부르지 않고 빈 변수 이름을 알려준다.
+- 중지·유보는 "확인되지 않아요"와 다른 상태(판정을 미뤘어요 / 판정이 중지됐어요)로 보여준다. 중지돼도 BERT 로 자동 전환하지 않는다.
+- 감사 DB: `runtime/safety.db` (`SAFETY_DB` 로 변경). 원문은 저장하지 않는다.
+- 관리: `python -m webdemo.admin status | recover | report <request_id>`. 서버 컴퓨터에서만 실행하며 서비스용 관리자 인증은 아니다.
+
+### 시연 영상용 녹화·재생
+
+1. `python -m webdemo.record` : `webdemo/demo_candidates.json` 의 후보를 실제 엔진에 돌려 기대대로 판정된 문장으로 시연 글을 만들고 결과를 저장한다.
+2. 서버를 켤 때 `DEMO_REPLAY=runtime/demo_cache_<엔진>.json` : 같은 글을 넣으면 저장한 결과를 그대로 보여준다. 다른 글은 실시간 판정.
+
+판정값을 손으로 적지 않는다. 고른 문장은 잘 맞힌 예시라서 정확도로 말하면 안 된다.
+bert 로 처음 녹화했을 때 후보 17개 중 11개가 기대대로였고, "약국이 아니어도 개인이 남은 마운자로를 팔 수 있어요"는 "믿어도 돼요"로 틀렸다.
+
+### 알려진 한계
+
+- Safety Controller 가 문장을 한 건씩 처리해 GPT 까지 가는 문장이 많으면 느리다.
+- 연속 3번 실패하면 전체가 중지되고 서버를 다시 켜도 유지된다.
+- "GLP-1" 의 1 이 숫자로 분류돼 GPT 재검토 대상이 된다(팀원 평가 수치와 맞추려고 고치지 않음).
+- 실제 Azure 호출은 이 브랜치에서 아직 확인하지 않았다. 테스트는 가짜 응답을 쓴다: `python -m pytest tests/test_webhybrid.py -q`
+
