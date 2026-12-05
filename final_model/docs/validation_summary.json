@@ -1,0 +1,36 @@
+{
+  "model": "Hybrid_C_P01",
+  "deployment": "glp1-hybrid-c-nli:1",
+  "retrieval_validation": {
+    "original_match": 333,
+    "optimized_match": 333,
+    "total": 333
+  },
+  "routing_validation": {
+    "expected": 103,
+    "actual": 103,
+    "unmatched_ids": []
+  },
+  "nli_decision_validation": {
+    "matched": 333,
+    "total": 333
+  },
+  "azure_validation": {
+    "http_status": 200,
+    "max_absolute_error": 0.0,
+    "latency_sec": 0.6477
+  },
+  "package_validation": {
+    "status": "completed",
+    "latency_sec": 2.5100521519998438,
+    "safety_status": "NORMAL",
+    "passed": true
+  },
+  "responsible_ai": {
+    "functional_checks_passed": 17,
+    "functional_checks_total": 17,
+    "test_method": "Mock API and SQLite",
+    "production_certified": false
+  },
+  "saved_at": "2026-12-05T03:31:51.227350+00:00"
+}
