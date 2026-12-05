@@ -1,0 +1,408 @@
+# 정상 추론: PASS
+# 정상 추론
+normal_result = monitored_verify(
+    "정상 동작 테스트",
+    test_controller,
+    inference_fn=mock_success
+)
+
+assert normal_result["status"] == "completed"
+
+print("정상 추론: PASS")
+
+# 3회 연속 API 실패
+for i in range(3):
+
+    output = monitored_verify(
+        "가상 API 장애 테스트",
+        test_controller,
+        inference_fn=mock_failure
+    )
+
+    state = test_controller.get_status()
+
+    print(
+        f"실패 {i+1}회:",
+        state["status"],
+        "| 연속 실패:",
+        state["consecutive_failures"]
+    )
+
+assert test_controller.get_status()[
+    "status"
+] == "BLOCKED"
+
+print("\n자동 중지: PASS")
+
+# 중지 이후 신규 요청
+before = mock_calls.copy()
+
+blocked_result = monitored_verify(
+    "중지 이후 신규 요청",
+    test_controller,
+    inference_fn=mock_success
+)
+
+assert blocked_result["status"] == "blocked"
+
+assert mock_calls == before
+
+print("신규 모델 호출 차단: PASS")
+
+# Controller 재생성 후 중지 상태 유지: PASS
+# Controller 재생성
+restarted_controller = SafetyController(
+    TEST_DB,
+    safety_config
+)
+
+assert restarted_controller.get_status()[
+    "status"
+] == "BLOCKED"
+
+print("Controller 재생성 후 중지 상태 유지: PASS")
+
+# 관리자 권한이 없는 경우
+try:
+
+    restarted_controller.recover(
+        admin_authorized=False,
+        health_check=lambda: True
+    )
+
+    raise AssertionError("Unauthorized recovery")
+
+except PermissionError:
+    print("비인가 복구 차단: PASS")
+
+
+# 정상 동작 점검 실패
+try:
+
+    restarted_controller.recover(
+        admin_authorized=True,
+        health_check=lambda: False
+    )
+
+    raise AssertionError("Unsafe recovery")
+
+except RuntimeError:
+    print("Health check 실패 시 복구 차단: PASS")
+
+
+# 관리자 승인 + 정상 동작 점검
+recovery = restarted_controller.recover(
+    admin_authorized=True,
+    health_check=lambda: True
+)
+
+assert recovery["status"] == "NORMAL"
+
+print("관리자 승인 후 복구: PASS")
+
+# 복구 이후 추론
+recovered_result = monitored_verify(
+    "복구 이후 정상 추론",
+    restarted_controller,
+    inference_fn=mock_success
+)
+
+assert recovered_result["status"] == "completed"
+
+print("복구 이후 정상 추론: PASS")
+
+# 오류율 기반 자동 중지: PASS
+def fresh_controller(name):
+
+    path = Path(tempfile.mkdtemp()) / f"{name}.db"
+
+    return SafetyController(
+        path,
+        safety_config
+    )
+
+
+rate_controller = fresh_controller("error_rate")
+
+# 정상 19건
+for _ in range(19):
+
+    monitored_verify(
+        "정상 요청",
+        rate_controller,
+        inference_fn=mock_success
+    )
+
+# 실패 1건: 1/20 = 5%
+monitored_verify(
+    "가상 장애",
+    rate_controller,
+    inference_fn=mock_failure
+)
+
+state = rate_controller.get_status()
+
+print("=== 오류율 5% ===")
+print(state)
+
+assert state["status"] == "WARNING"
+assert np.isclose(state["error_rate"], 0.05)
+
+print("오류율 경고: PASS")
+
+# 정상 1건으로 연속 실패 초기화
+monitored_verify(
+    "정상 요청",
+    rate_controller,
+    inference_fn=mock_success
+)
+
+# 실패 2건: 3/23 = 13.04%
+for _ in range(2):
+
+    monitored_verify(
+        "가상 장애",
+        rate_controller,
+        inference_fn=mock_failure
+    )
+
+state = rate_controller.get_status()
+
+print("\n=== 오류율 임계값 초과 ===")
+print(state)
+
+assert state["status"] == "BLOCKED"
+assert state["block_reason"] == "ERROR_RATE_LIMIT"
+assert state["consecutive_failures"] < 3
+
+print("오류율 기반 자동 중지: PASS")
+
+# 판정 불일치 모니터링: PASS
+disagreement_controller = fresh_controller(
+    "disagreement"
+)
+
+
+def mock_disagreement(claim, mode="safe"):
+
+    return {
+        "status": "completed",
+        "final_label": "판단 불가",
+        "nli_label": "근거 있음",
+        "llm_label": "판단 불가",
+        "llm_called": True,
+        "error": None,
+        "evidence": None
+    }
+
+
+for _ in range(20):
+
+    monitored_verify(
+        "불일치 테스트",
+        disagreement_controller,
+        inference_fn=mock_disagreement
+    )
+
+state = disagreement_controller.get_status()
+
+print(json.dumps(
+    state,
+    ensure_ascii=False,
+    indent=2
+))
+
+assert state["status"] == "WARNING"
+
+assert state["disagreement_rate"] == 1.0
+
+assert "HIGH_DISAGREEMENT_RATE" in state["warnings"]
+
+print("\n판정 불일치 모니터링: PASS")
+
+# 필수 재검증 실패 시 판정 유보: PASS
+from unittest.mock import patch
+
+llm_failure_controller = fresh_controller(
+    "llm_failure"
+)
+
+
+def mock_nli_support(claim, premises):
+
+    return {
+        "probabilities": np.tile(
+            [0.90, 0.08, 0.02],
+            (len(premises), 1)
+        ),
+        "latency_sec": 0.1,
+        "http_status": 200
+    }
+
+
+with patch(
+    "__main__.nli_predict",
+    side_effect=mock_nli_support
+), patch(
+    "__main__.llm_predict",
+    side_effect=TimeoutError("Simulated LLM failure")
+):
+
+    research_result = hybrid_verify(
+        "테스트 약물은 주 1회 투여한다.",
+        mode="research"
+    )
+
+    safe_result = monitored_verify(
+        "테스트 약물은 주 1회 투여한다.",
+        llm_failure_controller
+    )
+
+print("Research mode:")
+print(research_result["final_label"])
+print(research_result["status"])
+
+print("\nSafe mode:")
+print(safe_result["final_label"])
+print(safe_result["status"])
+
+assert research_result["final_label"] == "근거 있음"
+assert safe_result["final_label"] is None
+assert safe_result["status"] == "deferred"
+
+print("\n필수 재검증 실패 시 판정 유보: PASS")
+
+# 비정상 확률 응답 차단: PASS
+invalid_controller = fresh_controller(
+    "invalid_probability"
+)
+
+from unittest.mock import Mock
+
+fake_response = Mock()
+
+fake_response.status_code = 200
+
+fake_response.json.return_value = {
+    "model": "glp1-hybrid-c-nli",
+    "probabilities": [
+        {
+            "entailment": 1.5,
+            "neutral": -0.3,
+            "contradiction": -0.2
+        }
+        for _ in range(3)
+    ]
+}
+
+with patch(
+    "requests.post",
+    return_value=fake_response
+):
+
+    invalid_result = monitored_verify(
+        "비정상 확률 테스트",
+        invalid_controller
+    )
+
+print(json.dumps(
+    invalid_result,
+    ensure_ascii=False,
+    indent=2
+))
+
+assert invalid_result["status"] == "deferred"
+assert invalid_result["final_label"] is None
+assert invalid_result["error"] == "ValueError"
+
+print("\n비정상 확률 응답 차단: PASS")
+
+# 사후 위험 오류에 따른 자동 중지: PASS
+danger_controller = fresh_controller(
+    "dangerous_error"
+)
+
+output = monitored_verify(
+    "가상 사후 검토 대상",
+    danger_controller,
+    inference_fn=mock_success
+)
+
+request_id = output["request_id"]
+
+# 관리자가 중대한 위험 오류라고
+# 확인했다고 가정하는 테스트
+danger_controller.report_confirmed_dangerous_error(
+    request_id
+)
+
+state = danger_controller.get_status()
+
+print(json.dumps(
+    state,
+    ensure_ascii=False,
+    indent=2
+))
+
+assert state["status"] == "BLOCKED"
+
+assert (
+    state["block_reason"]
+    == "CONFIRMED_DANGEROUS_ERROR"
+)
+
+print("\n사후 위험 오류에 따른 자동 중지: PASS")
+
+# 중복 신고 방지
+danger_controller.report_confirmed_dangerous_error(
+    request_id
+)
+
+with sqlite3.connect(danger_controller.db_path) as db:
+
+    n = db.execute("""
+        SELECT COUNT(*)
+        FROM audit
+        WHERE event='CONFIRMED_DANGER'
+    """).fetchone()[0]
+
+assert n == 1
+
+print("중복 위험 오류 기록 방지: PASS")
+
+# 의료 정보 원문 미저장: PASS
+privacy_controller = fresh_controller(
+    "privacy"
+)
+
+dummy_sensitive_text = (
+    "TEST_PRIVATE_MEDICAL_INFORMATION_12345"
+)
+
+dummy_secret = "TEST_FAKE_API_KEY_67890"
+
+
+def mock_sensitive_failure(claim, mode="safe"):
+
+    raise RuntimeError(
+        f"{claim} / {dummy_secret}"
+    )
+
+
+monitored_verify(
+    dummy_sensitive_text,
+    privacy_controller,
+    inference_fn=mock_sensitive_failure
+)
+
+with sqlite3.connect(
+    privacy_controller.db_path
+) as db:
+
+    audit_dump = "\n".join(db.iterdump())
+
+assert dummy_sensitive_text not in audit_dump
+assert dummy_secret not in audit_dump
+
+print("의료 정보 원문 미저장: PASS")
+print("예외 메시지 내 인증 정보 미저장: PASS")

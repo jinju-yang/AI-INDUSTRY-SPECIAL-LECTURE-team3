@@ -1,0 +1,31 @@
+# Credentials
+.env
+.env.*
+!.env.example
+secrets.json
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Runtime and audit data
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+audit_log.jsonl
+
+# Model weights
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Archives
+*.zip
