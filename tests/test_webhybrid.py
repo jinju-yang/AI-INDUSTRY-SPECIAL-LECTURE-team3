@@ -56,7 +56,7 @@ def test_missing_env_names_variables_and_calls_nothing(monkeypatch):
 
 def test_launcher_rejects_bad_values_without_echoing_them():
     from webdemo import run_hybrid
-    answers = iter(["SECRETKEY123", "https://a.example", "SECRETKEY123", "https://b.example", "SECRETKEY456"])
+    answers = iter(["SECRETKEY-aaaaaaaaaaaa", "https://a.example", "x", "SECRETKEY-aaaaaaaaaaaa", "https://b.example", "SECRETKEY-bbbbbbbbbbbb"])
     env, printed = {}, []
     run_hybrid.collect(env, hidden=lambda _: next(answers), shown=lambda _: "dep", out=printed.append)
     assert set(env) == set(H.ENV) and env["AZURE_NLI_ENDPOINT"] == "https://a.example"

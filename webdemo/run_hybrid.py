@@ -6,11 +6,11 @@ from webdemo import admin
 from webdemo import hybrid_engine as H
 
 PORT = 8001
-ASK = (("AZURE_NLI_ENDPOINT", "1/5 Azure ML 엔드포인트의 REST 주소 (https://...)"),
-       ("AZURE_NLI_KEY", "2/5 Azure ML 엔드포인트의 기본 키"),
-       ("AZURE_OPENAI_ENDPOINT", "3/5 Azure OpenAI 엔드포인트 (https://...)"),
-       ("AZURE_OPENAI_KEY", "4/5 Azure OpenAI 키"),
-       ("AZURE_OPENAI_DEPLOYMENT", "5/5 Azure OpenAI 배포 이름 (이 칸은 화면에 보여요)"))
+ASK = (("AZURE_NLI_ENDPOINT", "Azure ML 엔드포인트의 REST 주소 (https://...)"),
+       ("AZURE_NLI_KEY", "Azure ML 엔드포인트의 기본 키"),
+       ("AZURE_OPENAI_ENDPOINT", "Azure OpenAI 엔드포인트 (https://...)"),
+       ("AZURE_OPENAI_KEY", "Azure OpenAI 키"),
+       ("AZURE_OPENAI_DEPLOYMENT", "Azure OpenAI 배포 이름 (이 칸은 화면에 보여요)"))
 
 
 def collect(env, hidden=getpass.getpass, shown=input, out=print):
@@ -23,6 +23,8 @@ def collect(env, hidden=getpass.getpass, shown=input, out=print):
                 out("  비어 있거나 공백이 섞였어요. 다시 넣어 주세요.")
             elif name.endswith("ENDPOINT") and not value.startswith("https://"):
                 out("  https:// 로 시작하는 주소여야 해요. 키를 주소 칸에 넣지 않았는지 확인해 주세요.")
+            elif name.endswith("KEY") and len(value) < 20:
+                out(f"  키가 너무 짧아요({len(value)}자). 붙여넣기가 안 됐을 수 있어요. 마우스 오른쪽 클릭으로 붙여넣어 보세요.")
             else:
                 env[name] = value
                 out(f"  받았어요 ({len(value)}자)")
