@@ -25,6 +25,19 @@
 - 한계: 임계값을 같은 333건의 OOF 에서 골랐고 독립된 평가 데이터가 없어 **성능은 낙관적일 수 있다**. 라벨러 일치율 73%(κ 0.56), 모순 라벨은 34개뿐이다.
 - 요청 한 건 처리 시간(Azure): NLI 단독 약 0.65초, Hybrid C 약 2.9초, 감시 포함 약 3.4초.
 
+## 시연 웹 화면
+
+| 첫 화면 | 입력 화면 | 검증 결과 화면 |
+|:-:|:-:|:-:|
+| <img src="docs/images/web_1_intro.png" width="230"> | <img src="docs/images/web_2_input.png" width="230"> | <img src="docs/images/web_3_result.png" width="230"> |
+| 사용 순서 안내, 글자 크기·고대비·소리 읽기 설정 | 블로그 본문을 붙여넣거나 URL 입력 | 주장별 판정과 종합 건수, 근거 출처 |
+
+접근성(고대비 화면, 큰 글자)을 켠 모습:
+
+| 고대비 첫 화면 | 고대비 입력 화면 | 고대비·아주 큰 글자 결과 화면 |
+|:-:|:-:|:-:|
+| <img src="docs/images/web_4_intro_contrast.png" width="230"> | <img src="docs/images/web_5_input_contrast.png" width="230"> | <img src="docs/images/web_6_result_contrast_large.png" width="230"> |
+
 ## 브랜치
 
 | 브랜치 | 내용 |
