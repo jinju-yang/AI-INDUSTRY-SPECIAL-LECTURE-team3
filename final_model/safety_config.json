@@ -1,0 +1,16 @@
+{
+  "policy_version": "1.0",
+  "model_version": "glp1-hybrid-c-nli:1",
+  "hybrid_version": "Hybrid_C_P01",
+  "window_size": 100,
+  "min_samples": 20,
+  "warning_error_rate": 0.05,
+  "block_error_rate": 0.1,
+  "max_consecutive_failures": 3,
+  "min_llm_samples": 20,
+  "warning_disagreement_rate": 0.5,
+  "max_confirmed_dangerous_errors": 1,
+  "manual_recovery_required": true,
+  "store_raw_claim": false,
+  "store_api_key": false
+}

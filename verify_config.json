@@ -1,0 +1,25 @@
+{
+  "_설명": "verify_pipeline.py 설정. active_preset 만 바꾸면 판정 방식이 바뀐다. 근거: docs/threshold_eval.md(임계값), docs/hybrid_eval.md(결합 규칙)",
+  "model_dir": "models/final",
+  "corpus": "data/corpus_team.json",
+  "top_k": 3,
+  "active_preset": "balanced",
+  "presets": {
+    "default": {
+      "_설명": "기존 decide(th=0.5)와 동일. 비교 기준선",
+      "th_ent": 0.5, "th_con": 0.5, "combine": "none"
+    },
+    "balanced": {
+      "_설명": "중첩 평가에서 macro-F1 최대로 고른 값(fold별 (0.75~0.90, 0.80~0.95)의 대표값). 위험 오류 51->38건, macro-F1 차이는 불분명(+0.004). 전체 333건으로 재학습한 모델에는 재검증 필요",
+      "th_ent": 0.90, "th_con": 0.85, "combine": "none"
+    },
+    "conservative": {
+      "_설명": "위험 오류를 더 줄이는 설정. 중첩 평가(macro-F1 손실 허용 0.03 기준, fold별 th_ent 0.90~0.99)에서 위험 오류 51->23건, macro-F1 -0.015(차이 불분명). '근거 있음'이 줄고 '판단 불가'가 늘어난다",
+      "th_ent": 0.99, "th_con": 0.85, "combine": "none"
+    },
+    "llm_downgrade": {
+      "_설명": "결합 규칙 a: BERT가 근거 있음이어도 LLM이 판단 불가면 판단 불가로. Azure 키 필요. 위험 오류 51->18건, macro-F1 -0.018(차이 불분명)",
+      "th_ent": 0.5, "th_con": 0.5, "combine": "a"
+    }
+  }
+}

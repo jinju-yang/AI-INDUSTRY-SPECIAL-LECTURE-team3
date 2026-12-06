@@ -1,0 +1,50 @@
+{
+  "model_name": "Hybrid_C_P01",
+  "architecture": "Risk-aware Selective Fact Verification",
+  "training": {
+    "base_model": "out/klue_model",
+    "dataset": "reviewed_v8",
+    "synthetic_repeat": 0,
+    "epochs": 5,
+    "learning_rate": 2e-05,
+    "batch_size": 16,
+    "max_length": 192,
+    "seed": 42,
+    "loss": "cross_entropy"
+  },
+  "nli_retriever": {
+    "bm25_weight": 0.8,
+    "tfidf_weight": 0.2,
+    "top_k": 3
+  },
+  "llm_retriever": {
+    "bm25_weight": 0.5,
+    "tfidf_weight": 0.5,
+    "top_k": 3
+  },
+  "decision": {
+    "aggregation": "max_all",
+    "entailment_threshold": 0.3,
+    "contradiction_threshold": 0.65
+  },
+  "llm": {
+    "model": "gpt-4.1-mini",
+    "prompt": "P01",
+    "temperature": 0,
+    "max_tokens": 150
+  },
+  "routing": {
+    "base_prediction": "근거 있음",
+    "features": [
+      "has_number",
+      "has_condition",
+      "has_negation"
+    ],
+    "operator": "OR"
+  },
+  "acceptance": [
+    "판단 불가",
+    "근거와 모순"
+  ],
+  "fallback": "nli_prediction"
+}

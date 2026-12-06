@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+<title>주사탐정</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* SOOKMATE 방식: 흰 상단 띠 + 회색 바탕 위의 큰 제목 + 그림자 없는 흰 카드 + 연파랑 알약 버튼. 배경은 전부 단색.
+   접근성: 글자 크기 3단계(--fs), 고대비(html[data-hc]), 소리 읽기(TTS). font-size 는 빌드 때 calc(Npx*var(--fs)) 로 바뀐다. */
+:root{
+  --fs:1;
+  --paper:#f4f6fa; --card:#ffffff; --ink:#1c2540; --muted:#5b6682; --line:#e3e8f4; --soft:#eef1f8;
+  --accent:#3d6de0; --accent-ink:#2750b3; --accent-soft:#dbe8ff; --marker:#ffe486;
+  --btn:#8dbafc; --btn-hover:#79adf9; --btn-off:#d6e4fb; --btn-off-ink:#7b89a8; --btn-ink:#14213d;
+  --ent:#17703f; --ent-soft:#dff3e6;
+  --neu:#7a4f00; --neu-soft:#fdeeb2;
+  --con:#c0302a; --con-soft:#ffe2de;
+  --frame:#1c2540; --stage:#dfe5ef;
+  --font:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mark-font:"Arial Rounded MT Bold","Trebuchet MS","Noto Sans KR",sans-serif;
+  color-scheme:light;
+}
+html[data-hc="1"]{
+  --paper:#ffffff; --card:#ffffff; --ink:#000000; --muted:#1f2937; --line:#374151; --soft:#e5e7eb;
+  --accent:#0a2f9e; --accent-ink:#0a2f9e; --accent-soft:#dbe6ff; --marker:#ffd400;
+  --btn:#0a2f9e; --btn-hover:#082778; --btn-off:#d1d5db; --btn-off-ink:#374151; --btn-ink:#ffffff;
+  --ent:#00522a; --ent-soft:#d9f5e5; --neu:#5c3a00; --neu-soft:#ffe9a6; --con:#9b0000; --con-soft:#ffd9d4;
+  --frame:#000000; --stage:#ffffff;
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--stage);color:var(--ink);font-family:var(--font);font-size:calc(15px*var(--fs));line-height:1.55;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word;
+  padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;justify-content:center}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+html[data-hc="1"] button:focus-visible,html[data-hc="1"] textarea:focus-visible,html[data-hc="1"] input:focus-visible{outline:4px solid #000;outline-offset:3px}
+svg{display:block}
+
+.phone{width:min(390px,100%);height:min(844px,100%);background:var(--paper);border-radius:40px;box-shadow:0 0 0 8px var(--frame);position:relative;overflow:hidden;overflow:clip;display:flex;flex-direction:column;min-width:0}
+.top{flex:none;display:flex;align-items:center;gap:4px;background:var(--card);padding:14px 20px 10px;color:var(--ink)}
+.back{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0 2px 0 -12px;border-radius:50%;color:var(--ink)}
+.back:hover{background:var(--soft)}
+.logo{display:block;width:auto;height:44px;flex:none}
+.wordmark{font-family:var(--mark-font);font-weight:700;font-size:calc(19px*var(--fs));letter-spacing:-.045em;color:#2f4058}
+html[data-hc="1"] .wordmark{color:#000}
+.aa{margin-left:auto;flex:none;display:flex;align-items:center;justify-content:center;gap:1px;line-height:1;min-width:52px;height:40px;padding:0 12px;border-radius:99px;background:var(--soft);color:var(--ink);font-weight:700}
+.aa span{font-size:calc(12px*var(--fs));position:relative;top:2px}.aa b{font-size:calc(18px*var(--fs))}
+.screen{flex:1;min-height:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.scroll{flex:1;min-height:0;overflow:auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:16px}
+.scroll>*{flex:none}
+.foot{flex:none;padding:12px 16px 18px;background:var(--paper)}
+
+/* 소개 화면 */
+.hero-logo{display:block;margin:28px auto 0;height:184px;width:auto}
+#s-intro .scroll{gap:10px;padding-top:8px}
+.brand{font-family:var(--mark-font);font-weight:700;font-size:calc(32px*var(--fs));letter-spacing:-.045em;color:#2f4058;text-align:center;line-height:1.1}
+html[data-hc="1"] .brand{color:#000}
+.tagline{text-align:center;font-size:calc(17px*var(--fs));font-weight:700;line-height:1.45;letter-spacing:-.02em}
+.points{list-style:none;padding:0 4px;display:flex;flex-direction:column;gap:12px;margin:18px 0 12px}
+.points li{display:flex;gap:12px;align-items:flex-start;font-size:calc(14.5px*var(--fs));line-height:1.5}
+.points .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-weight:700;font-size:calc(14px*var(--fs));display:grid;place-items:center;margin-top:1px}
+.settings{gap:4px;padding:10px 18px 14px}
+#set-intro>.set-t:first-child{margin-top:4px}
+.settings .hd{font-size:calc(15px*var(--fs));font-weight:700}
+.settings .sub{font-size:calc(12.5px*var(--fs));color:var(--muted);margin-bottom:2px}
+.set-t{font-size:calc(13px*var(--fs));color:var(--muted);margin-top:8px}
+.fsrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.fsb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:60px;border-radius:16px;background:var(--soft);border:2px solid transparent;font-size:calc(13px*var(--fs));color:var(--ink)}
+.fsb i{font-style:normal;font-weight:700;line-height:1.1}
+.fsb.on{background:var(--accent-soft);border-color:var(--accent-ink);color:var(--accent-ink);font-weight:700}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;padding:0 2px;text-align:left;font-size:calc(15px*var(--fs));line-height:1.35}
+.sw i{flex:none;position:relative;width:48px;height:28px;border-radius:99px;background:#c3cadb}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked="true"] i{background:var(--accent)}
+.sw[aria-checked="true"] i:after{transform:translateX(20px)}
+html[data-hc="1"] .sw i{background:#6b7280}
+
+/* 제목 */
+.ptitle{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:0 4px}
+.ptitle h1{font-size:calc(26px*var(--fs));line-height:1.3;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+.psub{padding:0 4px;margin-top:-8px;font-size:calc(14px*var(--fs));color:var(--muted);line-height:1.6}
+
+/* 카드와 입력 */
+.card{background:var(--card);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.label{font-size:calc(13px*var(--fs));color:var(--muted)}
+.label-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ulink{font-size:calc(13px*var(--fs));color:var(--ink);text-decoration:underline;min-height:32px;padding:0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 15px;border-radius:99px;background:var(--soft);color:var(--ink);font-size:calc(14px*var(--fs));line-height:1.3}
+.chip.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+.chips.row{flex-wrap:nowrap}.chips.row .chip{flex:1;padding:6px 8px;white-space:nowrap}
+.chips.scrollx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}
+.chips.scrollx::-webkit-scrollbar{display:none}
+.chips.scrollx .chip{flex:none;white-space:nowrap}
+.box{border:1px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--card)}
+.box:focus-within{border-color:var(--accent)}
+.box textarea{display:block;width:100%;height:150px;border:0;outline:0;resize:none;font:inherit;font-size:calc(15px*var(--fs));line-height:1.65;color:var(--ink);background:transparent}
+.box.single{padding:0 14px;border-radius:16px}
+.box input{display:block;width:100%;min-height:46px;border:0;outline:0;font:inherit;font-size:calc(15px*var(--fs));color:var(--ink);background:transparent}
+.box ::placeholder{color:var(--muted);opacity:.7}
+.helper{display:flex;justify-content:space-between;gap:10px;font-size:calc(12.5px*var(--fs));color:var(--muted)}
+.banner{border-radius:18px;padding:12px 14px;font-size:calc(14px*var(--fs));display:flex;gap:9px;align-items:flex-start;background:var(--con-soft);color:var(--con)}
+.banner svg{flex:none;margin-top:3px}
+.btn{display:block;width:100%;min-height:56px;padding:8px 12px;border-radius:18px;background:var(--btn);color:var(--btn-ink);font-size:calc(16px*var(--fs));font-weight:700;line-height:1.35}
+.btn:hover:not(:disabled){background:var(--btn-hover)}
+.btn:disabled{background:var(--btn-off);color:var(--btn-off-ink);cursor:not-allowed}
+
+/* 수사 중 */
+.load{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 36px 60px;text-align:center}
+.sway{color:var(--ink);transform-origin:50% 55%;animation:sway 1.5s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+.load h2{font-size:calc(21px*var(--fs));font-weight:700;margin-top:22px}
+.load p{margin-top:8px;font-size:calc(14px*var(--fs));color:var(--muted);max-width:26ch}
+
+/* 결과 */
+.brief h2{font-size:calc(20px*var(--fs));line-height:1.45;font-weight:700;letter-spacing:-.03em}
+.brief h2 .r{color:var(--con)}.brief h2 .g{color:var(--ent)}.brief h2 .a{color:var(--neu)}
+.speak{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:var(--soft);color:var(--ink);font-size:calc(13.5px*var(--fs));font-weight:500}
+.speak.ic{width:44px;height:44px;padding:0;justify-content:center}
+.speak[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+.no-tts .speak,.no-tts .tts-only{display:none!important}
+.blocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.blk{display:block;width:100%;min-width:0;text-align:center;border-radius:18px;padding:11px 3px;border:2px solid transparent;cursor:pointer;transition:transform .12s}
+.blk:not(:disabled):active{transform:scale(.97)}
+.blk.on{border-color:currentColor}
+.blk:disabled{opacity:.5;cursor:default}
+.blk small{display:block;font-size:calc(12px*var(--fs));letter-spacing:-.04em;white-space:nowrap}
+.blk strong{display:flex;align-items:center;justify-content:center;gap:5px;font-size:calc(24px*var(--fs));line-height:1.25;margin-top:4px;font-weight:700}
+.blk.ent{background:var(--ent-soft);color:var(--ent)}
+.blk.neu{background:var(--neu-soft);color:var(--neu)}
+.blk.con{background:var(--con-soft);color:var(--con)}
+.claims{display:flex;flex-direction:column;gap:16px}
+.claim .top2{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.rside{display:flex;align-items:center;gap:8px}
+.verdict{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.vtxt{min-width:0}.vtxt .tagc{display:inline-block;margin-top:6px}
+.vm{display:block;height:64px;width:auto}
+.vm-wrap{flex:none;display:block;height:64px}
+.vm-ent{--c:var(--ent)}.vm-neu{--c:var(--neu)}.vm-con{--c:var(--con)}
+.vtxt b{display:block;font-size:calc(17px*var(--fs));font-weight:700;letter-spacing:-.02em;line-height:1.3}
+.vtxt small{display:block;font-size:calc(12.5px*var(--fs));color:var(--muted);line-height:1.4;margin-top:1px}
+.vm-ent~.vtxt b{color:var(--ent)}.vm-neu~.vtxt b{color:var(--neu)}.vm-con~.vtxt b{color:var(--con)}
+/* 판정 유보·중지: 세 판정과 헷갈리지 않게 회색 */
+.vm-hold .vm,.vm-stop .vm{filter:grayscale(1);opacity:.65}.vm-hold~.vtxt b,.vm-stop~.vtxt b{color:var(--muted)}
+.note{border-radius:18px;padding:12px 14px;font-size:calc(13.5px*var(--fs));line-height:1.55;background:var(--soft);color:var(--ink)}
+html[data-hc="1"] .note{border:2px solid #000;background:#fff}
+.pop .vm-wrap{animation:hop .5s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:calc(var(--i,0) * 110ms);transform-origin:50% 70%}
+@keyframes hop{0%{opacity:0;transform:scale(.45) translateY(8px)}60%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+.tagc{font-size:calc(12.5px*var(--fs));color:var(--muted);background:var(--soft);border-radius:99px;padding:4px 11px;white-space:nowrap}
+.quote{border-radius:18px;padding:12px 14px;background:var(--paper)}
+.quote small{display:block;font-size:calc(12.5px*var(--fs));color:var(--muted)}
+.quote p{margin-top:2px;font-size:calc(15.5px*var(--fs));line-height:1.75;font-weight:700}
+.mark{box-shadow:inset 0 -.5em 0 var(--marker);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 2px}
+.opinion small.l{display:flex;justify-content:space-between;gap:8px;font-size:calc(12.5px*var(--fs));color:var(--muted)}
+.opinion p{margin-top:2px;font-size:calc(14.5px*var(--fs));line-height:1.7}
+.divider{border:0;border-top:1px solid var(--line)}
+.acc>button{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;font-size:calc(14px*var(--fs));color:var(--ink);text-align:left}
+.acc>button span{text-decoration:underline}
+.acc>button svg:last-child{margin-left:auto;transition:transform .2s;color:var(--muted)}
+.acc>button[aria-expanded="false"] svg:last-child{transform:rotate(180deg)}
+.ev{padding:12px 0;border-top:1px solid var(--line)}
+.ev .tg{display:block;font-size:calc(12px*var(--fs));font-weight:700;color:var(--accent-ink);margin-bottom:2px}
+.ev b{display:block;font-size:calc(13.5px*var(--fs));line-height:1.5}
+.ev p{margin-top:3px;font-size:calc(13px*var(--fs));line-height:1.65;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);font-size:calc(14px*var(--fs));padding:24px 0}
+
+/* 설정 시트 */
+.scrim{position:absolute;inset:0;background:rgba(15,23,42,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;background:var(--card);border-radius:30px 30px 0 0;transform:translateY(105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;display:flex;flex-direction:column}
+.sheet.on{transform:none;visibility:visible;transition:transform .25s ease}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 4px;flex:none}
+.sheet .in{overflow:auto;padding:10px 20px 22px}
+.close{margin-top:14px;width:100%;min-height:52px;border-radius:16px;background:var(--soft);font-weight:700;font-size:calc(15px*var(--fs))}
+
+/* 큰 글자일 때 배치 조정 */
+html[data-fs="2"] .chips.row,html[data-fs="3"] .chips.row{flex-wrap:wrap}
+html[data-fs="2"] .chips.row .chip,html[data-fs="3"] .chips.row .chip{white-space:normal;flex:1 1 100%}
+html[data-fs="2"] .blocks,html[data-fs="3"] .blocks{grid-template-columns:1fr}
+html[data-fs="2"] .blk,html[data-fs="3"] .blk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;text-align:left}
+html[data-fs="2"] .blk strong,html[data-fs="3"] .blk strong{margin-top:0}
+html[data-fs="2"] .blk small,html[data-fs="3"] .blk small{white-space:normal}
+
+/* 고대비 */
+html[data-hc="1"] .card,html[data-hc="1"] .claim{border:2px solid #000}
+html[data-hc="1"] .box{border:2px solid #000}
+html[data-hc="1"] .blk{border-color:currentColor}
+html[data-hc="1"] .blk.on{outline:3px solid #000;outline-offset:2px}
+html[data-hc="1"] .blk:disabled{opacity:.7}
+html[data-hc="1"] .chip{border:2px solid #000;background:#fff}
+html[data-hc="1"] .chip.on{background:#0a2f9e;color:#fff;border-color:#0a2f9e}
+html[data-hc="1"] .fsb{border-color:#000;background:#fff}
+html[data-hc="1"] .fsb.on{background:#0a2f9e;color:#fff;border-color:#0a2f9e}
+html[data-hc="1"] .top{border-bottom:2px solid #000}
+html[data-hc="1"] .aa,html[data-hc="1"] .speak,html[data-hc="1"] .tagc{border:2px solid #000;background:#fff}
+html[data-hc="1"] .speak[aria-pressed="true"]{background:#0a2f9e;color:#fff;border-color:#0a2f9e}
+html[data-hc="1"] .quote{background:#f3f4f6;border:2px solid #000}
+html[data-hc="1"] .divider,html[data-hc="1"] .ev{border-color:#000}
+html[data-hc="1"] .btn{border:2px solid #000}
+html[data-hc="1"] .btn:disabled{border-color:#6b7280}
+html[data-hc="1"] .foot{border-top:2px solid #000}
+html[data-hc="1"] .sheet{border:2px solid #000}
+/* 낮은 휴대폰 화면: 첫 화면이 한 번에 보이도록 로고와 여백을 줄인다 */
+@media (max-width:480px) and (max-height:800px){
+  .hero-logo{height:16vh;margin-top:4px}
+  #s-intro .scroll{gap:8px}
+  .points{gap:6px;margin:6px 0 2px}
+  .fsb{min-height:52px}
+  .sw{min-height:42px}.sw small{display:none}
+}
+@media (prefers-reduced-motion:reduce){.sway,.pop .vm-wrap{animation:none}.sheet,.scrim,.acc>button svg:last-child,.sw i:after{transition:none}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-ent" viewBox="0 0 20 20"><path d="M4.8 10.6l3.6 3.6 7-7.6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-neu" viewBox="0 0 20 20"><path d="M7.2 7.6a2.9 2.9 0 1 1 4.2 2.6c-.9.5-1.4 1-1.4 2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle cx="10" cy="15.6" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-con" viewBox="0 0 20 20"><path d="M5.6 5.6l8.8 8.8M14.4 5.6l-8.8 8.8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 20 20"><path d="M5 12l5-5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="13.7" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-speak" viewBox="0 0 24 24"><path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5z" fill="currentColor"/><path d="M15.2 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.4" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<main class="phone" id="phone">
+  <header class="top" id="top" hidden>
+    <button class="back" id="back" aria-label="이전 화면으로" hidden><svg width="26" height="26" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <img class="logo" src="img/logo.png" alt="" height="44"><span class="wordmark">주사탐정</span>
+    <button class="aa" id="btn-set" aria-label="글자 크기와 화면 설정 열기"><span>가</span><b>가</b></button>
+  </header>
+
+  <!-- 소개 -->
+  <section class="screen on" id="s-intro" aria-label="서비스 소개">
+    <div class="scroll">
+      <img class="hero-logo" src="img/logo.png" alt="">
+      <h1 class="brand">주사탐정</h1>
+      <ol class="points">
+        <li><span class="n">1</span><span>후기 글이나 블로그 주소를 넣어요.</span></li>
+        <li><span class="n">2</span><span>식약처·관세청 등 공식 자료와 비교해요.</span></li>
+        <li><span class="n">3</span><span><b>믿어도 돼요 · 확인되지 않아요 · 믿으면 안 돼요</b>로 알려드려요.</span></li>
+      </ol>
+      <section class="card settings" aria-label="보기 설정">
+        <div id="set-intro"></div>
+      </section>
+    </div>
+    <div class="foot"><button class="btn" id="start">시작하기</button></div>
+  </section>
+
+  <!-- 입력 -->
+  <section class="screen" id="s-home" aria-label="입력 화면">
+    <div class="scroll">
+      <div class="ptitle"><h1>다이어트 주사 후기,<br>공식 근거로 확인하세요</h1></div>
+      <p class="psub">블로그 글이나 URL을 넣으면 식약처·관세청 기준으로 한 줄씩 검증해 드려요.</p>
+
+      <section class="card" aria-label="입력">
+        <div class="chips row" role="tablist">
+          <button class="chip on" id="m-text" role="tab" aria-selected="true">블로그 본문 붙여넣기</button>
+          <button class="chip" id="m-url" role="tab" aria-selected="false">블로그 URL 입력</button>
+        </div>
+        <div id="p-text" class="card" style="padding:0;gap:14px;border-radius:0;background:none;border:0">
+          <div class="box"><textarea id="ta" aria-label="블로그 본문" placeholder="후기 글을 붙여넣어 주세요."></textarea></div>
+          <div class="helper" style="align-items:center"><button class="ulink" id="clear">지우기</button><span><span id="cnt">0</span>자</span></div>
+        </div>
+        <div id="p-url" hidden>
+          <div class="box single"><input id="url" type="url" inputmode="url" autocomplete="off" aria-label="블로그 URL" placeholder="https://blog.naver.com/..."></div>
+        </div>
+        <div id="miss" class="banner" role="alert" hidden><svg width="18" height="18" aria-hidden="true"><use href="#i-warn"/></svg><span id="miss-t"></span></div>
+        <button class="btn" id="go" disabled>주사 탐정에게 검증 맡기기</button>
+      </section>
+      <p class="note" id="ext-note" hidden>입력한 글에서 뽑은 문장은 판정을 위해 Microsoft Azure로 전송돼요. 이름·연락처 같은 개인정보는 넣지 마세요.</p>
+    </div>
+  </section>
+
+  <!-- 수사 중 -->
+  <section class="screen" id="s-load" aria-live="polite">
+    <div class="load">
+      <img class="sway" src="img/logo.png" alt="" height="124">
+      <h2>주사 탐정이 수사 중이에요</h2>
+      <p>주장을 골라 공식 자료와 비교하고 있어요.</p>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section class="screen" id="s-res" aria-label="결과 화면">
+    <div class="scroll" id="res-scroll">
+      <div class="ptitle"><h1>검증 결과</h1></div>
+      <section class="card brief">
+        <div class="label-row"><span class="label">종합 브리핑</span><button class="speak" id="speak-all" aria-pressed="false"><span class="ico"></span><span class="sp-t">듣기</span></button></div>
+        <h2 id="r-head"></h2>
+        <div class="blocks" id="tiles"></div>
+        <p class="note" id="r-note" hidden></p>
+      </section>
+      <div class="claims" id="list"></div>
+    </div>
+  </section>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="글자 크기와 화면 설정">
+    <div class="grab"></div>
+    <div class="in"><p class="hd" style="font-size:18px;font-weight:700;margin-bottom:4px">보기 설정</p><div id="set-sheet"></div><button class="close" id="sheet-close">닫기</button></div>
+  </div>
+</main>
+
+<script>
+const DEMO=false;
+const POSTS=[];
+const SAMPLES=[];
+const LAB={ent:'믿어도 돼요',neu:'확인되지 않아요',con:'믿으면 안 돼요',hold:'판정을 미뤘어요',stop:'판정이 중지됐어요'};
+const CAP={ent:'공식 자료에 같은 내용이 있어요',neu:'공식 자료만으로는 알 수 없어요',con:'공식 자료와 내용이 달라요. 직접 확인해 보세요',hold:'이번에는 결과를 내지 않았어요',stop:'안전 점검 때문에 자동 판정을 멈췄어요'};
+const IMG={ent:'img/logo.png',neu:'img/logo-neu.png',con:'img/logo-con.png',hold:'img/logo-neu.png',stop:'img/logo-neu.png'};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>s.replace(/\s+/g,' ').trim();
+const ic=(v,w=16)=>`<svg width="${w}" height="${w}" aria-hidden="true"><use href="#i-${v}"/></svg>`;
+let mode='text', cur=null, curSample=null, filter='all', busy=false, popNext=false, curScreen='s-intro';
+
+/* ---------- 보기 설정(글자 크기 · 고대비 · 소리 자동 읽기) ---------- */
+const FS={1:1,2:1.25,3:1.5};
+let prefs={fs:1,hc:false,auto:false};
+try{ Object.assign(prefs, JSON.parse(localStorage.getItem('jt-prefs')||'{}')); }catch(_){}
+if(!FS[prefs.fs]) prefs.fs=1;
+function applyPrefs(){
+  const r=document.documentElement;
+  r.dataset.fs=String(prefs.fs); r.style.setProperty('--fs',FS[prefs.fs]); r.dataset.hc=prefs.hc?'1':'0';
+  $$('[data-fsset]').forEach(b=>{const on=+b.dataset.fsset===prefs.fs; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on));});
+  $$('[data-sw]').forEach(b=>b.setAttribute('aria-checked',String(!!prefs[b.dataset.sw])));
+  try{ localStorage.setItem('jt-prefs',JSON.stringify(prefs)); }catch(_){}
+}
+function settingsHTML(){
+  return `<p class="set-t">글자 크기</p>
+  <div class="fsrow" role="group" aria-label="글자 크기">
+    <button class="fsb" data-fsset="1" aria-pressed="false"><i style="font-size:15px">가</i>보통</button>
+    <button class="fsb" data-fsset="2" aria-pressed="false"><i style="font-size:19px">가</i>크게</button>
+    <button class="fsb" data-fsset="3" aria-pressed="false"><i style="font-size:23px">가</i>아주 크게</button>
+  </div>
+  <p class="set-t">화면과 소리</p>
+  <button class="sw" role="switch" data-sw="hc" aria-checked="false"><span>고대비 화면<br><small style="font-size:12px;color:var(--muted)">글자와 테두리를 더 진하게 보여줘요</small></span><i></i></button>
+  <button class="sw tts-only" role="switch" data-sw="auto" aria-checked="false"><span>결과를 소리로 읽어주기<br><small style="font-size:12px;color:var(--muted)">검증이 끝나면 요약을 자동으로 읽어줘요</small></span><i></i></button>`;
+}
+$('#set-intro').innerHTML=settingsHTML(); $('#set-sheet').innerHTML=settingsHTML();
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-fsset]'); if(f){ prefs.fs=+f.dataset.fsset; applyPrefs(); return; }
+  const s=e.target.closest('[data-sw]'); if(s){ prefs[s.dataset.sw]=!prefs[s.dataset.sw]; applyPrefs(); if(s.dataset.sw==='auto'&&prefs.auto&&TTS) speak(['소리로 읽어주기를 켰어요.'],'test'); }
+});
+function openSheet(){ $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); }
+function closeSheet(){ $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); }
+$('#btn-set').onclick=openSheet; $('#sheet-close').onclick=closeSheet; $('#scrim').onclick=closeSheet;
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
+
+/* ---------- 소리 읽기(TTS): 브라우저 한국어 음성 ---------- */
+const TTS=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+if(!TTS) document.documentElement.classList.add('no-tts');
+let speakKey=null, runId=0;
+const plain=s=>String(s).replace(/<[^>]+>/g,'').replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim();
+function koVoice(){ try{ return speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang))||null; }catch(_){ return null; } }
+function refreshSpeak(){
+  $$('[data-speak],#speak-all').forEach(b=>{
+    const key=b.id==='speak-all'?'all':b.dataset.speak, on=speakKey===key;
+    b.setAttribute('aria-pressed',String(on));
+    const ico=b.querySelector('.ico'); if(ico) ico.innerHTML=ic(on?'stop':'speak',20);
+    const t=b.querySelector('.sp-t'); if(t) t.textContent=on?'멈춤':'듣기';
+    b.setAttribute('aria-label',(b.id==='speak-all'?'결과 전체 ':'이 주장 ')+(on?'읽기 멈추기':'소리로 듣기'));
+  });
+}
+function stopSpeak(){ runId++; speakKey=null; if(TTS){ try{ speechSynthesis.cancel(); }catch(_){} } refreshSpeak(); }
+function speak(parts,key){
+  if(!TTS) return;
+  if(speakKey===key){ stopSpeak(); return; }          // 같은 버튼을 다시 누르면 멈춘다
+  stopSpeak(); const id=runId; speakKey=key; refreshSpeak();
+  const v=koVoice();
+  parts.forEach((t,i)=>{
+    const u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; u.rate=.92; if(v) u.voice=v;
+    if(i===parts.length-1){ u.onend=u.onerror=()=>{ if(id===runId){ speakKey=null; refreshSpeak(); } }; }
+    speechSynthesis.speak(u);
+  });
+}
+function counts(){ const c={ent:0,neu:0,con:0,hold:0,stop:0}; cur.claims.forEach(x=>c[x.v]++); return c; }
+function noteText(c){ const t=[]; if(c.hold) t.push(`${c.hold}건은 오류가 있어 판정을 미뤘어요.`); if(c.stop) t.push(`${c.stop}건은 안전장치가 자동 판정을 멈춰 확인하지 않았어요.`); return t.join(' '); }
+function headText(cnt,n){
+  if(cnt.con) return `총 ${n}건의 주장 중 ${cnt.con}건이 공식 자료와 달라요.`;
+  if(cnt.neu) return `총 ${n}건의 주장 중 ${cnt.neu}건은 공식 자료로 확인되지 않아요.`;
+  if(cnt.ent===n) return `총 ${n}건의 주장이 모두 공식 자료와 같아요.`;
+  if(cnt.stop) return '자동 판정이 일시 중단됐어요.';
+  return `총 ${n}건 중 일부는 판정을 미뤘어요.`;
+}
+function briefParts(){ const c=counts(), n=cur.claims.length; return [headText(c,n), `믿어도 되는 주장 ${c.ent}건, 확인되지 않는 주장 ${c.neu}건, 믿으면 안 되는 주장 ${c.con}건입니다.`, noteText(c)].filter(Boolean); }
+function claimParts(c,i){ return [`${i+1}번째 주장. ${LAB[c.v]}.`, `주장 내용. ${c.text}`, `이유. ${plain(c.why)}`]; }
+function shownClaims(){ const rank={con:0,neu:1,ent:2,hold:3,stop:4}; return [...cur.claims].filter(c=>filter==='all'||c.v===filter).sort((a,b)=>rank[a.v]-rank[b.v]); }
+
+/* ---------- 화면 전환 ---------- */
+function show(id){
+  stopSpeak(); curScreen=id;
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  $('#top').hidden=id==='s-intro';
+  $('#back').hidden=!(id==='s-home'||id==='s-res');
+  closeSheet();
+}
+$('#start').onclick=()=>show('s-home');
+$('#back').onclick=()=>show(curScreen==='s-res'?'s-home':'s-intro');
+function clearErr(){$('#miss').hidden=true; $('#miss-t').textContent='';}
+function showErr(m){$('#miss-t').textContent=m; $('#miss').hidden=false;}
+
+/* ---------- 입력 ---------- */
+if($('#samples')) $('#samples').innerHTML=SAMPLES.map((p,i)=>`<button class="chip" data-id="${p.id}">샘플 ${i+1}: ${esc(p.tag)}</button>`).join('');   /* 샘플 칩은 데모(아티팩트)에만 있다 */
+const value=()=>(mode==='url'?$('#url').value:$('#ta').value).trim();
+const valid=()=>mode==='url'?/^https?:\/\/\S+$/i.test(value()):value().length>=10;
+function sync(){ $('#cnt').textContent=$('#ta').value.length; $('#go').disabled=busy||!valid(); }
+function setMode(m){
+  mode=m; clearErr();
+  $('#m-text').classList.toggle('on',m==='text'); $('#m-url').classList.toggle('on',m==='url');
+  $('#m-text').setAttribute('aria-selected',m==='text'); $('#m-url').setAttribute('aria-selected',m==='url');
+  $('#p-text').hidden=m!=='text'; $('#p-url').hidden=m!=='url'; sync();
+}
+$('#m-text').onclick=()=>setMode('text'); $('#m-url').onclick=()=>setMode('url');
+$('#samples')?.addEventListener('click',e=>{const b=e.target.closest('.chip'); if(!b)return;
+  const i=SAMPLES.findIndex(x=>x.id===b.dataset.id); $$('#samples .chip').forEach(x=>x.classList.toggle('on',x===b));
+  $('#ta').value=SAMPLES[i].text; curSample=i+1; clearErr(); sync();});
+$('#clear').onclick=()=>{$('#ta').value=''; curSample=null; $$('#samples .chip').forEach(x=>x.classList.remove('on')); clearErr(); sync(); $('#ta').focus();};
+$('#ta').addEventListener('input',()=>{curSample=null; $$('#samples .chip').forEach(x=>x.classList.remove('on')); clearErr(); sync();});
+$('#url').addEventListener('input',()=>{clearErr(); sync();});
+
+/* 검증. 데모: 샘플 글 안의 주장만 찾아 보여준다(서버 없음). 서버 화면: 실제 /api/verify 응답을 기다린다. */
+function demoCheck(body){
+  if(body.url) return '데모에서는 URL에서 본문을 가져오지 않아요. 본문 붙여넣기 탭에서 샘플 글을 골라 주세요.';
+  const t=norm(body.text), found=[]; POSTS.forEach(p=>p.claims.forEach(c=>{ if(t.includes(norm(c.text))) found.push(c); }));
+  if(!found.length) return '데모에서는 샘플 글만 검증돼요. 위의 샘플 칩을 눌러 글을 채워 주세요.';
+  body._found=found; return null;
+}
+async function verify(body){
+  if(DEMO){ await new Promise(r=>setTimeout(r,1300)); return {claims:body._found,source:'text'}; }
+  const r=await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let d=null; try{d=await r.json();}catch(_){}
+  if(!r.ok||!d||d.error){ throw new Error((d&&d.error)||'서버 응답을 처리하지 못했어요.'); }
+  return d;
+}
+$('#go').addEventListener('click',async()=>{
+  if(busy||!valid())return;
+  const v=value(); const body=mode==='url'||/^https?:\/\/\S+$/i.test(v)?{url:v}:{text:v};
+  if(DEMO){ const pre=demoCheck(body); if(pre){ showErr(pre); return; } }
+  busy=true; clearErr(); sync(); show('s-load');
+  try{
+    const d=await verify(body);
+    if(!d.claims.length){ throw new Error('검증할 만한 주장을 찾지 못했어요. 수치나 효과·부작용 등을 설명하는 문장이 있는 글을 넣어 보세요.'); }
+    cur=d; filter='all'; popNext=true; renderRes(); show('s-res'); $('#res-scroll').scrollTop=0;
+    if(prefs.auto&&TTS) speak(briefParts(),'all');
+  }catch(e){
+    show('s-home'); showErr(e instanceof TypeError?'서버에 연결하지 못했어요. 서버가 켜져 있는지 확인해 주세요.':e.message);
+  }finally{ busy=false; sync(); }
+});
+
+/* ---------- 결과 ---------- */
+const CATS=[[/관세|반입|통관|직구|세관|특송|우편|휴대|해외/,'통관·법규'],[/부작용|구토|설사|췌장|메스꺼|변비|이상\s?반응|이상사례/,'부작용'],[/보관|냉장|°C|℃|개봉|유효/,'보관·사용'],[/용량|mg|증량|투여|복용|주\s?1회|시작/,'용법·용량'],[/처방|전문의약품|의사|약국|BMI|체질량|청소년|임신|수유|허가|대상|체중/,'처방·대상']];
+function cat(c){const t=c.text+' '+(c.ev[0]?c.ev[0].s+' '+c.ev[0].t:''); const m=CATS.find(x=>x[0].test(t)); return m?m[1]:'';}
+function headline(cnt,n){
+  if(cnt.con) return `총 ${n}건의 주장 중 <span class="r">${cnt.con}건</span>이<br>공식 자료와 달라요!`;
+  if(cnt.neu) return `총 ${n}건의 주장 중 <span class="a">${cnt.neu}건</span>은<br>공식 자료로 확인되지 않아요.`;
+  if(cnt.ent===n) return `총 ${n}건의 주장이 모두<br><span class="g">공식 자료와 같아요</span>.`;
+  if(cnt.stop) return '자동 판정이<br>일시 중단됐어요.';
+  return `총 ${n}건 중 일부는<br>판정을 미뤘어요.`;
+}
+function mascot(v,i){ return `<span class="vm-wrap vm-${v}" style="--i:${i}"><img class="vm" src="${IMG[v]}" alt="${LAB[v]}"></span>`; }
+function renderRes(){
+  const cs=cur.claims, cnt=counts();
+  $('#r-head').innerHTML=headline(cnt,cs.length);
+  $('#r-note').textContent=noteText(cnt); $('#r-note').hidden=!noteText(cnt);
+  $('#tiles').innerHTML=['ent','neu','con'].map(k=>`<button class="blk ${k}${filter===k?' on':''}" data-f="${k}" aria-pressed="${filter===k}" ${cnt[k]?'':'disabled'}><small>${LAB[k]}</small><strong>${ic(k,16)}${cnt[k]}건</strong></button>`).join('');
+  const shown=shownClaims();
+  $('#list').className='claims'+(popNext?' pop':'');
+  $('#list').innerHTML=shown.length?shown.map((c,i)=>card(c,i)).join(''):'<p class="empty">해당하는 주장이 없어요.</p>';
+  popNext=false; refreshSpeak();
+}
+function card(c,i){
+  const ev=c.ev.map((e,k)=>`<div class="ev">${k===0?`<span class="tg">${c.v==='neu'?'가장 가까운 근거 (충분하지 않음)':'판정에 쓴 근거'}</span>`:''}<b>${esc(e.n)} · ${esc(e.s.replace(/\s+/g,' '))}</b><p>${esc(e.t)}</p></div>`).join('');
+  const open=c.v==='con', k=cat(c);
+  const conf=DEMO?'데모 문구':c.by?`판정: ${esc(c.by)}`:`확신도 ${Math.round(c.conf*100)}%`;
+  return `<article class="card claim">
+    <div class="top2"><div class="verdict">${mascot(c.v,i)}<div class="vtxt"><b>${LAB[c.v]}</b><small>${CAP[c.v]}</small>${k?`<span class="tagc">${esc(k)}</span>`:''}</div></div>
+      <div class="rside"><button class="speak ic" data-speak="${esc(c.id)}" aria-pressed="false" aria-label="이 주장 소리로 듣기"><span class="ico">${ic('speak',20)}</span></button></div></div>
+    <div class="quote"><small>원문 주장</small><p><span class="mark">“${esc(c.text)}”</span></p></div>
+    <div class="opinion"><small class="l"><span>주사 탐정 소견</span><span>${conf}</span></small><p>${esc(c.why)}</p></div>
+    ${c.ev.length?`<hr class="divider">
+    <div class="acc"><button aria-expanded="${open}" data-acc><span>공식 근거 출처</span>${ic('chev',18)}</button><div ${open?'':'hidden'}>${ev}</div></div>`:''}
+  </article>`;
+}
+$('#tiles').addEventListener('click',e=>{const b=e.target.closest('[data-f]'); if(!b||b.disabled)return; filter=filter===b.dataset.f?'all':b.dataset.f; stopSpeak(); renderRes();});   /* 같은 박스를 다시 누르면 전체 */
+$('#list').addEventListener('click',e=>{
+  const sp=e.target.closest('[data-speak]');
+  if(sp){ const i=shownClaims().findIndex(c=>String(c.id)===sp.dataset.speak); if(i>=0) speak(claimParts(shownClaims()[i],i),sp.dataset.speak); return; }
+  const b=e.target.closest('[data-acc]'); if(!b)return; const ex=b.getAttribute('aria-expanded')==='true'; b.setAttribute('aria-expanded',String(!ex)); b.nextElementSibling.hidden=ex;
+});
+$('#speak-all').addEventListener('click',()=>{ const parts=briefParts(); shownClaims().forEach((c,i)=>parts.push(...claimParts(c,i))); speak(parts,'all'); });
+
+/* ---------- 화면 맞춤: 창이 낮거나 좁아도 휴대폰 화면(390x844) 전체가 스크롤 없이 보이게 비율 그대로 축소 ---------- */
+function fitPhone(){
+  const ph=$('#phone');
+  if(window.innerWidth<=480){ ph.style.width=ph.style.height=ph.style.zoom=''; return; }   // 실제 휴대폰은 화면에 맞춰 늘고 준다
+  const k=Math.min(1,(window.innerHeight-32)/862,(window.innerWidth-32)/408);
+  ph.style.width='390px'; ph.style.height='844px'; ph.style.zoom=k<1?String(k):'';
+}
+window.addEventListener('resize',fitPhone);
+/* 외부 전송 안내: Azure 를 쓰는 엔진일 때만 */
+if(!DEMO) fetch('/api/health').then(r=>r.json()).then(d=>{ $('#ext-note').hidden=d.engine!=='hybrid'; }).catch(()=>{});
+fitPhone(); applyPrefs(); refreshSpeak(); sync();
+</script>
+
+</body>
+</html>

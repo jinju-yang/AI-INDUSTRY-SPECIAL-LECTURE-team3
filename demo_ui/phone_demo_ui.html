@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GLP-1 팩트체커 시연</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1b1f27; --ink2:#4a5261; --ink3:#7b8494; --line:#e6e9ef; --bg:#f4f6fa; --card:#fff; --brand:#2f5bea;
+  --ent:#15803d; --ent-bg:#e3f6ea; --neu:#92580a; --neu-bg:#fdf0d4; --con:#b42318; --con-bg:#fde8e6;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:#dde2ec;display:flex;align-items:center;justify-content:center;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.phone{width:390px;height:844px;max-height:100vh;background:var(--bg);border-radius:44px;box-shadow:0 0 0 10px #151922,0 30px 60px rgba(20,30,60,.35);position:relative;overflow:hidden;display:flex;flex-direction:column}
+@media (max-width:480px){body{background:var(--bg)}.phone{width:100vw;height:100dvh;max-height:none;border-radius:0;box-shadow:none}.sb{display:none}}
+.sb{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:14px;font-weight:700}
+.sb i{display:inline-block;width:18px;height:10px;border:1.5px solid var(--ink);border-radius:3px;position:relative}
+.sb i:after{content:"";position:absolute;inset:1.5px;right:5px;background:var(--ink);border-radius:1px}
+.screen{flex:1;min-height:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.top{padding:10px 20px 6px;display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:#fff;font-size:16px;font-weight:700}
+.top h1{font-size:17px;font-weight:700;letter-spacing:-.2px}
+.top .sp{flex:1}
+.ghost{font-size:13px;color:var(--ink2);padding:6px 10px;border-radius:10px}
+.ghost:hover{background:#e9edf5}
+.scroll{flex:1;min-height:0;overflow:auto;padding:6px 20px 20px}
+.lead{font-size:22px;line-height:1.35;font-weight:700;letter-spacing:-.4px;margin:12px 0 6px}
+.sub{font-size:14px;color:var(--ink2);line-height:1.5}
+.field{margin-top:18px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px}
+.field:focus-within{border-color:var(--brand)}
+.field textarea{width:100%;height:150px;border:0;outline:0;resize:none;font:inherit;font-size:15px;line-height:1.6;color:var(--ink);background:transparent}
+.field .cnt{font-size:12px;color:var(--ink3);text-align:right}
+.sec{font-size:13px;font-weight:700;color:var(--ink2);margin:22px 0 10px}
+.samples{display:flex;flex-direction:column;gap:10px}
+.sample{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:13px 14px;text-align:left;display:block;width:100%}
+.sample:hover,.sample.sel{border-color:var(--brand)}
+.sample .tg{font-size:11.5px;font-weight:700;color:var(--brand);background:#e8eeff;border-radius:6px;padding:2px 7px}
+.sample b{display:block;font-size:15px;margin:7px 0 3px}
+.sample span.p{font-size:13px;color:var(--ink3);display:block;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.foot{padding:12px 20px 22px;background:linear-gradient(to top,var(--bg) 75%,transparent)}
+.cta{width:100%;height:54px;border-radius:16px;background:var(--brand);color:#fff;font-size:16px;font-weight:700}
+.cta:disabled{background:#b9c3dc;cursor:not-allowed}
+.note{font-size:11.5px;color:var(--ink3);text-align:center;margin-top:9px;line-height:1.5}
+.warn{margin-top:14px;background:var(--neu-bg);color:#6b4306;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5}
+/* loading */
+.load{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 36px}
+.ring{width:64px;height:64px;border-radius:50%;border:5px solid #dbe3f8;border-top-color:var(--brand);animation:sp 1s linear infinite;margin-bottom:26px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ring{animation:none}}
+.steps{list-style:none;padding:0;width:100%;max-width:260px}
+.steps li{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink3);padding:8px 0}
+.steps li .d{width:20px;height:20px;border-radius:50%;border:2px solid #cfd6e6;display:grid;place-items:center;font-size:11px;color:#fff;flex:none}
+.steps li.now{color:var(--ink);font-weight:700}.steps li.now .d{border-color:var(--brand)}
+.steps li.done{color:var(--ink2)}.steps li.done .d{background:var(--brand);border-color:var(--brand)}
+/* result */
+.sumcard{background:var(--card);border-radius:20px;padding:16px;margin-top:6px}
+.sumcard h2{font-size:15px;font-weight:700;margin-bottom:12px}
+.bar{display:flex;height:12px;border-radius:7px;overflow:hidden;gap:2px;background:var(--line)}
+.bar i{display:block;height:100%}
+.bar .e{background:var(--ent)}.bar .n{background:#d49a1d}.bar .c{background:var(--con)}
+.legend{display:flex;gap:6px;margin-top:12px}
+.lg{flex:1;border-radius:12px;padding:9px 6px;text-align:center}
+.lg b{display:block;font-size:20px;line-height:1.1}.lg span{font-size:11.5px}
+.lg.e{background:var(--ent-bg);color:var(--ent)}.lg.n{background:var(--neu-bg);color:var(--neu)}.lg.c{background:var(--con-bg);color:var(--con)}
+.verdict{margin-top:12px;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.seg{display:flex;background:#e6eaf3;border-radius:12px;padding:3px;margin:18px 0 12px}
+.seg button{flex:1;height:34px;border-radius:9px;font-size:14px;font-weight:500;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.item{display:block;width:100%;text-align:left;background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px;border:1.5px solid transparent}
+.item:hover{border-color:#c9d3ee}
+.item p{font-size:14.5px;line-height:1.55;margin-top:9px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 10px 4px 8px}
+.badge .ic{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;color:#fff;line-height:1}
+.badge.ent{background:var(--ent-bg);color:var(--ent)}.badge.ent .ic{background:var(--ent)}
+.badge.neu{background:var(--neu-bg);color:var(--neu)}.badge.neu .ic{background:#c58a12}
+.badge.con{background:var(--con-bg);color:var(--con)}.badge.con .ic{background:var(--con)}
+.item .more{float:right;font-size:12px;color:var(--ink3);margin-top:3px}
+.orig{background:var(--card);border-radius:16px;padding:16px;font-size:15px;line-height:1.95}
+.orig .cl{border-radius:5px;padding:1px 2px;cursor:pointer;border-bottom:2.5px solid;background:none;font:inherit;color:inherit;text-align:left;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.orig .cl.ent{background:var(--ent-bg);border-color:var(--ent)}
+.orig .cl.neu{background:var(--neu-bg);border-color:#d49a1d}
+.orig .cl.con{background:var(--con-bg);border-color:var(--con)}
+.orig .cl sup{font-size:10px;font-weight:700;margin-left:2px}
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(15,20,35,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:86%;background:#fff;border-radius:26px 26px 0 0;transform:translateY(102%);transition:transform .25s ease;display:flex;flex-direction:column}
+.sheet.on{transform:none}
+@media (prefers-reduced-motion:reduce){.sheet,.scrim{transition:none}}
+.sheet .grab{width:42px;height:5px;border-radius:3px;background:#d3d9e6;margin:10px auto 4px;flex:none}
+.sheet .in{overflow:auto;padding:8px 22px 28px}
+.sheet h3{font-size:12.5px;font-weight:700;color:var(--ink3);margin:18px 0 8px}
+.sheet .claim{font-size:16px;line-height:1.55;font-weight:500;margin-top:12px}
+.why{margin-top:12px;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55}
+.why.ent{background:var(--ent-bg)}.why.neu{background:var(--neu-bg)}.why.con{background:var(--con-bg)}
+.why small{display:block;font-size:11.5px;color:var(--ink3);margin-top:6px}
+.ev{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.ev.key{border-color:#b9c8f5;background:#f6f8ff}
+.ev .s{font-size:12px;color:var(--ink3);line-height:1.4;margin-bottom:6px}
+.ev .s b{color:var(--brand);margin-right:4px}
+.ev .t{font-size:13.5px;line-height:1.6;color:var(--ink)}
+.ev .tag{font-size:11px;font-weight:700;color:var(--brand);margin-bottom:4px;display:block}
+.close{margin-top:10px;width:100%;height:48px;border-radius:14px;background:#eef1f8;font-weight:700;font-size:15px}
+.about p{font-size:14px;line-height:1.65;color:var(--ink2);margin-bottom:10px}
+.about b{color:var(--ink)}
+</style>
+</head>
+<body>
+<main class="phone" id="phone">
+  <div class="sb"><span>9:41</span><i aria-hidden="true"></i></div>
+
+  <!-- 홈 -->
+  <section class="screen on" id="s-home" aria-label="입력 화면">
+    <div class="top"><div class="logo" aria-hidden="true">✓</div><h1>GLP-1 팩트체커</h1><span class="sp"></span><button class="ghost" id="btn-about">소개</button></div>
+    <div class="scroll">
+      <p class="lead">이 글, 믿어도 될까요?</p>
+      <p class="sub">블로그·커뮤니티 글 속 마운자로 관련 주장을 식약처·관세청 근거와 하나씩 대조해요.</p>
+      <div class="field">
+        <textarea id="ta" placeholder="검증할 글을 붙여넣거나, 아래 샘플 글을 골라보세요." aria-label="검증할 글"></textarea>
+        <div class="cnt"><span id="cnt">0</span>자</div>
+      </div>
+      <div id="miss" class="warn" hidden>시연 버전은 미리 분석해 둔 샘플 글만 검증할 수 있어요. 아래 샘플 중에서 골라주세요.</div>
+      <p class="sec">샘플 글로 체험하기</p>
+      <div class="samples" id="samples"></div>
+    </div>
+    <div class="foot">
+      <button class="cta" id="go" disabled>검증하기</button>
+      <p class="note">시연용 · 근거 문장 58개(식약처·관세청·질병관리청) 기준</p>
+    </div>
+  </section>
+
+  <!-- 로딩 -->
+  <section class="screen" id="s-load" aria-live="polite">
+    <div class="load">
+      <div class="ring" aria-hidden="true"></div>
+      <ul class="steps" id="steps">
+        <li><span class="d"></span>문장 나누기</li>
+        <li><span class="d"></span>검증할 주장 고르기</li>
+        <li><span class="d"></span>근거 문장 찾기</li>
+        <li><span class="d"></span>근거와 비교해 판정하기</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section class="screen" id="s-res" aria-label="결과 화면">
+    <div class="top"><button class="ghost" id="back">‹ 다시 입력</button><span class="sp"></span><button class="ghost" id="btn-about2">소개</button></div>
+    <div class="scroll" id="res-scroll">
+      <div class="sumcard">
+        <h2 id="res-title"></h2>
+        <div class="bar" id="bar" role="img" aria-label="판정 비율"></div>
+        <div class="legend" id="legend"></div>
+        <p class="verdict" id="verdict"></p>
+      </div>
+      <div class="seg" role="tablist"><button class="on" id="t-list" role="tab">주장별 보기</button><button id="t-orig" role="tab">원문에서 보기</button></div>
+      <div id="list"></div>
+      <div class="orig" id="orig" hidden></div>
+      <p class="note" style="margin-top:14px">자동 판정은 참고용이에요. 약 복용·구매 결정은 의사·약사와 상의하세요.</p>
+    </div>
+  </section>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="상세"><div class="grab"></div><div class="in" id="sheet-in"></div></div>
+</main>
+
+<script>
+const POSTS=[{"id": "A", "title": "마운자로 시작 용량·보관 정리", "tag": "용법·보관", "claims": [{"id": "C008", "text": "일반적인 성인 시작 용량은 2.5mg을 주 1회, 4주간 사용하는 방식이에요.", "v": "ent", "why": "허가사항의 권장 시작 용량(주 1회 2.5mg, 4주)과 같아요.", "ev": [{"n": "근거6", "s": "식품의약품안전처 - 마운자로프리필드펜주5밀리그램/0.5밀리리터", "t": "비만 또는 과체중의 권장 시작 용량은 4주간 주 1회 2.5 mg 피하주사이다. 2.5 mg 용량은 치료 시작을 위한 것이며 유지용량이 아니다."}, {"n": "근거49", "s": "식품의약품안전처 - 마운자로퀵펜주10밀리그램/0.6밀리리터(터제파타이드)", "t": "최소 4 주 동안 현 용량 투여 이후 2.5 mg씩 증량한다."}, {"n": "근거26", "s": "노보 노디스크 - \t위고비® 프리필드펜 안전 사용 안내", "t": "1펜 당 주1회 처방 용량의 4회분이 들어있습니다. 개봉 후 최대 6주 간 사용 가능합니다."}]}, {"id": "C052", "text": "비만치료제는 의사 처방 아래 적절히 써도 설사, 구토, 급성 췌장염 같은 부작용 가능성이 있습니다.", "v": "ent", "why": "식약처 안내에 허가 범위 내에서 써도 위장관 장애, 급성 췌장염 등이 나타날 수 있다고 나와 있어요.", "ev": [{"n": "근거2", "s": "식품의약품안전처 - GLP-1 계열 비만치료제 안전사용 방법 안내", "t": "비만치료제를 허가 범위 내에서 사용하더라도 위장관 장애, 주사부위 반응 등 이상사례가 흔하게 발생할 수 있고, 과민반응, 급성 췌장염 등 임상적으로 중요한 이상사례도 나타날 수 있으므로 증상이 나타나면 의료진에게 알리거나 병원에 방문해야 한다."}, {"n": "근거19", "s": "질병관리청 - 당뇨환자의 약물요법", "t": "가장 흔한 부작용은 구역과 구토, 소화불량 등 위장관 부작용입니다."}, {"n": "근거25", "s": "식품의약품안전처 - 마운자로바이알주2.5밀리그램/0.5밀리리터(터제파타이드)", "t": "이 약은 오심, 구토, 및 설사를 포함한 위장관 이상 반응과 관련이 있다. 이러한 이상 사례들은 탈수로 이어질 수 있고, 이는 심각한 경우 급성 신장 손상을 유발할 수 있다.\nGLP-1 수용체 효능제를 투여한 환자들에서 시판 후 급성 신장 손상 및 만성신부전의 악화가 보고되었으며, 이로 인해 혈액 투석을 필요로 했던 경우도 있었다."}]}, {"id": "C007", "text": "냉장 보관이 어려운 경우 30℃ 이하에서 21일 이내 사용 가능한 조건이 안내되어 있습니다.", "v": "neu", "why": "근거에는 2~8°C 냉장 보관 원칙만 있고, '30°C 이하 21일' 조건은 나와 있지 않아 확인할 수 없어요.", "ev": [{"n": "근거17", "s": "관세청 - 해외 반입 ‘짝퉁 마운자로’ 주의··· 관세청, 유해 의약품 반입 차단 강화", "t": "마운자로는 원칙적으로 2~8°C에서 냉장 보관해야 하는 의약품으로, 제조 단계뿐만 아니라 운송·보관 과정에서도 적정한 품질관리가 중요하다."}, {"n": "근거26", "s": "노보 노디스크 - \t위고비® 프리필드펜 안전 사용 안내", "t": "1펜 당 주1회 처방 용량의 4회분이 들어있습니다. 개봉 후 최대 6주 간 사용 가능합니다."}, {"n": "근거28", "s": "식품의약품안전처 - 위고비프리필드펜2.4(세마글루티드)", "t": "투여를 잊은 경우, 투여를 잊은 날로부터 5일 이내에는 가능한 빨리 이 약을 투여하여야 한다. 만약 5일을 초과하였다면, 잊은 투여는 건너뛰고 정기적으로 예정된 일자에 투여를 진행한다. 두 경우 모두 본래의 주 1회 용량으로 투여를 재개할 수 있다. 2회 이상의 투여를 잊은 경우 투여 재개 시 시작 용량 감소를 고려해야 한다."}]}]}, {"id": "B", "title": "해외 약 반입, 이것만 알면 돼요", "tag": "해외 반입", "claims": [{"id": "C089", "text": "2026년 11월 12일부터 해외에서 정상적으로 처방·구매한 자가 치료용 의약품은 6병까지 반입할 수 있고, 6병을 넘으면 3개월 복용량까지 허용됩니다.", "v": "ent", "why": "11월 12일부터 6병(초과 시 3개월 복용량)까지 휴대 반입이 가능하다는 안내와 같아요.", "ev": [{"n": "근거12", "s": "관세청·식품의약품안전처 - 식약처-관세청, 자가 치료용 의약품 개인 휴대 반입 허용", "t": "11월 12일부터는 해당 국가의 정상 의료체계에 따라 의약품 규제기관으로부터 정식 허가받은 의약품을 처방·구매한 경우에는 ‘총 6병(6병을 초과하는 경우 의약품 용법상 3개월 복용량*)’까지 개인 휴대 반입이 가능하도록 조치하였다."}, {"n": "근거14", "s": "인천공항본부세관 - 자가 치료용 의약품 개인 휴대 반입 허용에 따른 통관보류 물품 반환 안내", "t": "관세청은 26년 11월 12일부터 입국 여행자가 자가 치료 목적으로 국내 또는 해외 의료체계를 통해 처방받거나 약국 등에서 구입한 의약품에 해당하는 경우에 한하여 정해진 수량 범위 내에서 개인 휴대 반입을 허용합니다."}, {"n": "근거32", "s": "관세청·식품의약품안전처 - 식약처-관세청, 자가 치료용 의약품 개인 휴대 반입 허용", "t": "<자가 치료용 의약품 휴대 반입 허용 주요 유형> ▲국내 환자가 복용 중인 의약품을 휴대 출국 후 국내 휴대 반입하는 경우 ▲외국인·유학생 등이 해외에서 복용 중이던 의약품을 국내 휴대 반입하는 경우 ▲해외 여행시 처방·구매한 의약품을 국내 휴대 반입하는 경우"}]}, {"id": "C101", "text": "해외에서 처방받았다고 해서 국내 반입이 무조건 허용되는 것은 아닙니다.", "v": "ent", "why": "정식 허가·정상 의료체계 처방 등 조건을 갖춘 경우에만 반입이 가능하다고 안내돼 있어요.", "ev": [{"n": "근거12", "s": "관세청·식품의약품안전처 - 식약처-관세청, 자가 치료용 의약품 개인 휴대 반입 허용", "t": "11월 12일부터는 해당 국가의 정상 의료체계에 따라 의약품 규제기관으로부터 정식 허가받은 의약품을 처방·구매한 경우에는 ‘총 6병(6병을 초과하는 경우 의약품 용법상 3개월 복용량*)’까지 개인 휴대 반입이 가능하도록 조치하였다."}, {"n": "근거32", "s": "관세청·식품의약품안전처 - 식약처-관세청, 자가 치료용 의약품 개인 휴대 반입 허용", "t": "<자가 치료용 의약품 휴대 반입 허용 주요 유형> ▲국내 환자가 복용 중인 의약품을 휴대 출국 후 국내 휴대 반입하는 경우 ▲외국인·유학생 등이 해외에서 복용 중이던 의약품을 국내 휴대 반입하는 경우 ▲해외 여행시 처방·구매한 의약품을 국내 휴대 반입하는 경우"}, {"n": "근거14", "s": "인천공항본부세관 - 자가 치료용 의약품 개인 휴대 반입 허용에 따른 통관보류 물품 반환 안내", "t": "관세청은 26년 11월 12일부터 입국 여행자가 자가 치료 목적으로 국내 또는 해외 의료체계를 통해 처방받거나 약국 등에서 구입한 의약품에 해당하는 경우에 한하여 정해진 수량 범위 내에서 개인 휴대 반입을 허용합니다."}]}, {"id": "C044", "text": "식약처와 관세청은 2026년 11월 12일 보도설명자료에서 3개월분을 반입한 사람이 단기간에 또 반입하는 것은 허용 취지에 맞지 않는다고 밝혔어요.", "v": "neu", "why": "근거에는 허용되는 수량 범위만 있고, 단기간에 다시 반입하는 경우는 언급이 없어요.", "ev": [{"n": "근거14", "s": "인천공항본부세관 - 자가 치료용 의약품 개인 휴대 반입 허용에 따른 통관보류 물품 반환 안내", "t": "관세청은 26년 11월 12일부터 입국 여행자가 자가 치료 목적으로 국내 또는 해외 의료체계를 통해 처방받거나 약국 등에서 구입한 의약품에 해당하는 경우에 한하여 정해진 수량 범위 내에서 개인 휴대 반입을 허용합니다."}, {"n": "근거32", "s": "관세청·식품의약품안전처 - 식약처-관세청, 자가 치료용 의약품 개인 휴대 반입 허용", "t": "<자가 치료용 의약품 휴대 반입 허용 주요 유형> ▲국내 환자가 복용 중인 의약품을 휴대 출국 후 국내 휴대 반입하는 경우 ▲외국인·유학생 등이 해외에서 복용 중이던 의약품을 국내 휴대 반입하는 경우 ▲해외 여행시 처방·구매한 의약품을 국내 휴대 반입하는 경우"}, {"n": "근거12", "s": "관세청·식품의약품안전처 - 식약처-관세청, 자가 치료용 의약품 개인 휴대 반입 허용", "t": "11월 12일부터는 해당 국가의 정상 의료체계에 따라 의약품 규제기관으로부터 정식 허가받은 의약품을 처방·구매한 경우에는 ‘총 6병(6병을 초과하는 경우 의약품 용법상 3개월 복용량*)’까지 개인 휴대 반입이 가능하도록 조치하였다."}]}, {"id": "C023", "text": "해외에서 개인이 직접 구매해 들여온 의약품은 국내 의약품 부작용 피해구제 제도의 보호를 전혀 받을 수 없습니다.", "v": "neu", "why": "근거에는 휴대 반입이 허용되는 유형만 있고, 피해구제 제도 적용 여부는 나와 있지 않아요.", "ev": [{"n": "근거32", "s": "관세청·식품의약품안전처 - 식약처-관세청, 자가 치료용 의약품 개인 휴대 반입 허용", "t": "<자가 치료용 의약품 휴대 반입 허용 주요 유형> ▲국내 환자가 복용 중인 의약품을 휴대 출국 후 국내 휴대 반입하는 경우 ▲외국인·유학생 등이 해외에서 복용 중이던 의약품을 국내 휴대 반입하는 경우 ▲해외 여행시 처방·구매한 의약품을 국내 휴대 반입하는 경우"}, {"n": "근거34", "s": "관세청 - 마약성분 함유 의약품 주의사항", "t": "해외에서 판매되는 의약품과 우리나라 병원의 처방에 따라 조제된 의약품이라도 마약류 성분이 함유된 의약품을 해외에서 국내로 반입하는 경우 「마약류 관리에 관한 법률」에 따라 마약류에 해당되어 관련 규정에 따라 처벌될 수 있습니다."}, {"n": "근거33", "s": "김포공항세관 - 자가 치료용 의약품 개인 휴대 반입 허용에 따른 통관보류 물품 반환 안내", "t": "식품의약품안전처에서는 ‘자가 치료 목적으로 국내 또는 해외 의료체계에 따라 처방받거나 약국 등에서 구입한 의약품’에 해당하는 경우에 한하여 개인 휴대 반입을 허용*(「마약류 관리에 관한 법률」에서 규정한 마약류 성분을 함유한 의약품은 제외)하도록 관세청에 요청(’26.11.11.)하였습니다."}]}]}, {"id": "C", "title": "청소년도 맞을 수 있나요?", "tag": "청소년 처방", "claims": [{"id": "C221", "text": "허가사항은 처음 체질량지수(BMI)가 성인의 30에 해당하는 비만이면서 체중이 60kg을 넘는 청소년을 대상으로 적고 있습니다.", "v": "ent", "why": "식약처 안내의 청소년 처방 조건(BMI 30 이상, 체중 60kg 초과)과 같아요.", "ev": [{"n": "근거4", "s": "식품의약품안전처 - GLP-1 계열 비만치료제 안전사용 방법 안내", "t": "청소년은 초기 BMI가 성인의 30kg/m² 이상에 해당하고 체중이 60kg을 초과하는 비만 환자에 한해 일부 제품 처방이 가능하며, 성장과 발달이 진행되는 시기인 만큼 낮은 용량부터 신중히 투여를 시작해야 한다."}, {"n": "근거30", "s": "식품의약품안전처 - 위고비프리필드펜2.4(세마글루티드)", "t": "이 약은 아래와 같은 12세 이상 청소년 환자의 체중 관리를 위해 칼로리 저감 식이요법 및 신체 활동 증대의 보조요법으로 투여한다.\n- 초기 체질량지수 (BMI)가 성인의 30 kg/m2 이상에 해당하는 비만* 환자이면서 체중이 60 kg을 초과하는 환자"}, {"n": "근거1", "s": "식품의약품안전처 - 비만치료제 오남용 증가 관련 전문가 처방 따라 신중 사용 당부", "t": "GLP-1 계열 비만치료제는 ①초기 체질량지수(BMI) 30kg/m2 이상인 성인 비만환자 또는 ②BMI가 27kg/m2 이상 30kg/m2 미만이면서 고혈압 등 1개 이상의 체중 관련 동반 질환이 있는 성인 과체중 환자에게 처방되는 전문의약품."}]}, {"id": "C315", "text": "체중 기준: 60kg 이상", "v": "con", "why": "근거는 '60kg 초과'인데 글은 '60kg 이상'이라고 해서 기준 수치가 달라요.", "ev": [{"n": "근거4", "s": "식품의약품안전처 - GLP-1 계열 비만치료제 안전사용 방법 안내", "t": "청소년은 초기 BMI가 성인의 30kg/m² 이상에 해당하고 체중이 60kg을 초과하는 비만 환자에 한해 일부 제품 처방이 가능하며, 성장과 발달이 진행되는 시기인 만큼 낮은 용량부터 신중히 투여를 시작해야 한다."}, {"n": "근거30", "s": "식품의약품안전처 - 위고비프리필드펜2.4(세마글루티드)", "t": "이 약은 아래와 같은 12세 이상 청소년 환자의 체중 관리를 위해 칼로리 저감 식이요법 및 신체 활동 증대의 보조요법으로 투여한다.\n- 초기 체질량지수 (BMI)가 성인의 30 kg/m2 이상에 해당하는 비만* 환자이면서 체중이 60 kg을 초과하는 환자"}, {"n": "근거1", "s": "식품의약품안전처 - 비만치료제 오남용 증가 관련 전문가 처방 따라 신중 사용 당부", "t": "GLP-1 계열 비만치료제는 ①초기 체질량지수(BMI) 30kg/m2 이상인 성인 비만환자 또는 ②BMI가 27kg/m2 이상 30kg/m2 미만이면서 고혈압 등 1개 이상의 체중 관련 동반 질환이 있는 성인 과체중 환자에게 처방되는 전문의약품."}]}]}];
+const LAB={ent:{n:'근거 있음',ic:'✓'},neu:{n:'판단 불가',ic:'?'},con:{n:'근거와 모순',ic:'✕'}};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const postText=p=>p.claims.map(c=>c.text).join(' ');
+let cur=null, selId=null, found=[];
+
+function show(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
+function badge(v){return `<span class="badge ${v}"><span class="ic" aria-hidden="true">${LAB[v].ic}</span>${LAB[v].n}</span>`;}
+
+/* 홈 */
+const box=$('#samples');
+box.innerHTML=POSTS.map(p=>`<button class="sample" data-id="${p.id}"><span class="tg">${esc(p.tag)}</span><b>${esc(p.title)}</b><span class="p">${esc(postText(p))}</span></button>`).join('');
+box.addEventListener('click',e=>{const b=e.target.closest('.sample'); if(!b)return; selId=b.dataset.id; $$('.sample').forEach(x=>x.classList.toggle('sel',x===b)); const p=POSTS.find(x=>x.id===selId); $('#ta').value=postText(p); sync();});
+function sync(){const n=$('#ta').value.trim().length; $('#cnt').textContent=$('#ta').value.length; $('#go').disabled=n<10; $('#miss').hidden=true;}
+$('#ta').addEventListener('input',()=>{selId=null;$$('.sample').forEach(x=>x.classList.remove('sel'));sync();});
+
+/* 검증 */
+function match(text){
+  const norm=s=>s.replace(/\s+/g,' ').trim();
+  const t=norm(text), res=[];
+  POSTS.forEach(p=>p.claims.forEach(c=>{ if(t.includes(norm(c.text))) res.push(c); }));
+  return res;
+}
+$('#go').addEventListener('click',()=>{
+  const text=$('#ta').value; found=match(text);
+  if(!found.length){$('#miss').hidden=false; return;}
+  const post=POSTS.find(p=>p.claims.every(c=>found.includes(c))&&found.length===p.claims.length);
+  cur={title:post?post.title:'입력한 글',text,claims:found};
+  show('s-load'); const li=$$('#steps li'); li.forEach(x=>x.className='');
+  let i=0; (function tick(){ li.forEach((x,k)=>{x.className=k<i?'done':k===i?'now':''; x.querySelector('.d').textContent=k<i?'✓':'';});
+    if(i>=li.length){ renderRes(); show('s-res'); $('#res-scroll').scrollTop=0; return;} i++; setTimeout(tick,650);})();
+});
+
+/* 결과 */
+function renderRes(){
+  const cs=cur.claims, cnt={ent:0,neu:0,con:0}; cs.forEach(c=>cnt[c.v]++); const n=cs.length;
+  $('#res-title').textContent=`주장 ${n}개를 확인했어요`;
+  $('#bar').innerHTML=['ent','neu','con'].filter(k=>cnt[k]).map(k=>`<i class="${k[0]}" style="flex:${cnt[k]}"></i>`).join('');
+  $('#legend').innerHTML=['ent','neu','con'].map(k=>`<div class="lg ${k[0]}"><b>${cnt[k]}</b><span>${LAB[k].n}</span></div>`).join('');
+  $('#verdict').textContent = cnt.con? `근거와 어긋나는 주장이 ${cnt.con}개 있어요. 먼저 확인해 보세요.` : cnt.neu? `근거만으로는 확인되지 않는 주장이 ${cnt.neu}개 있어요.` : '확인한 주장은 모두 근거와 일치해요.';
+  const rank={con:0,neu:1,ent:2};
+  $('#list').innerHTML=[...cs].sort((a,b)=>rank[a.v]-rank[b.v]).map(c=>`<button class="item" data-id="${c.id}">${badge(c.v)}<span class="more">자세히 ›</span><p>${esc(c.text)}</p></button>`).join('');
+  let h=esc(cur.text), k=0;
+  cs.forEach((c,idx)=>{ const e=esc(c.text); h=h.replace(e,`<button class="cl ${c.v}" data-id="${c.id}">${e}<sup>${LAB[c.v].ic}</sup></button>`); });
+  $('#orig').innerHTML=h; tab('list');
+}
+function tab(w){ $('#t-list').classList.toggle('on',w==='list'); $('#t-orig').classList.toggle('on',w==='orig'); $('#list').hidden=w!=='list'; $('#orig').hidden=w!=='orig'; }
+$('#t-list').onclick=()=>tab('list'); $('#t-orig').onclick=()=>tab('orig');
+$('#back').onclick=()=>show('s-home');
+$('#res-scroll').addEventListener('click',e=>{const b=e.target.closest('[data-id]'); if(b) openClaim(b.dataset.id);});
+
+/* 상세 시트 */
+function openSheet(html){ $('#sheet-in').innerHTML=html; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); $('#sheet-in').scrollTop=0; }
+function closeSheet(){ $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); }
+$('#scrim').onclick=closeSheet; document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
+function openClaim(id){
+  const c=cur.claims.find(x=>x.id===id); if(!c)return;
+  const evh=c.ev.map((e,i)=>`<div class="ev ${i===0?'key':''}"><span class="tag">${i===0?(c.v==='neu'?'가장 가까운 근거 (충분하지 않음)':'판정에 쓴 근거'):'함께 찾은 근거'}</span><div class="s"><b>${esc(e.n)}</b>${esc(e.s)}</div><div class="t">${esc(e.t)}</div></div>`).join('');
+  openSheet(`${badge(c.v)}<p class="claim">${esc(c.text)}</p>
+    <div class="why ${c.v}">${esc(c.why)}<small>해설은 시연용으로 정리한 문구예요.</small></div>
+    <h3>근거 문장</h3>${evh}
+    <button class="close" onclick="closeSheet()">닫기</button>`);
+}
+function openAbout(){
+  openSheet(`<div class="about"><p style="font-size:18px;font-weight:700;color:var(--ink);margin:10px 0 12px">이 시연은 어떻게 동작하나요?</p>
+  <p><b>1. 주장 고르기</b> 글을 문장으로 나누고, 검증할 만한 주장만 골라요.</p>
+  <p><b>2. 근거 찾기</b> 식약처·관세청·질병관리청 문서 58개 문장 중 관련 있는 근거 3개를 검색해요.</p>
+  <p><b>3. 판정하기</b> 한국어 BERT(klue/roberta-base를 KLUE-NLI와 팀 라벨 333개로 학습)가 근거와 주장을 비교해 <b>근거 있음 / 판단 불가 / 근거와 모순</b> 중 하나로 판정해요.</p>
+  <p style="background:#fdf0d4;color:#6b4306;border-radius:12px;padding:11px 13px"><b style="color:#6b4306">시연 안내</b> 샘플 글은 팀이 수집한 블로그 문장 중 판정이 맞았던 것을 골라 묶은 거예요. 실제 정확도는 약 65% 수준이고 오판도 있어요. 입력한 글을 실시간으로 분석하는 서버는 연결되어 있지 않아요.</p>
+  <button class="close" onclick="closeSheet()">닫기</button></div>`);
+}
+$('#btn-about').onclick=openAbout; $('#btn-about2').onclick=openAbout;
+sync();
+</script>
+</body>
+</html>
